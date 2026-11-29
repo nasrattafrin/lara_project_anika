@@ -95,6 +95,24 @@
               <div>
                 <input type="text" name="name" class="form-control" placeholder="Name" value="{{ old('name') }}" required>
               </div>
+              @php
+                $pressList = \App\Models\Tenant::whereIn('status', ['active', 'trial'])->orderBy('name')->get();
+                $preselected = old('tenant_id', optional($pressList->firstWhere('slug', request('press')))->id);
+              @endphp
+              <div>
+                <select name="tenant_id" class="form-control" required>
+                  <option value="">Select your printing press</option>
+                  @foreach($pressList as $press)
+                    <option value="{{ $press->id }}" @selected($preselected == $press->id)>{{ $press->name }}</option>
+                  @endforeach
+                </select>
+              </div>
+              <div>
+                <input type="text" name="phone" class="form-control" placeholder="Phone (optional)" value="{{ old('phone') }}">
+              </div>
+              <div>
+                <input type="text" name="company_name" class="form-control" placeholder="Company name (optional)" value="{{ old('company_name') }}">
+              </div>
               <div>
                 <input type="email" name="email" class="form-control" placeholder="Email" value="{{ old('email') }}" required>
               </div>

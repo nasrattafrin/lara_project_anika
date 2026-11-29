@@ -39,6 +39,7 @@ class User extends Authenticatable
         'tenant_id',
         'name',
         'email',
+        'company_name',
         'password',
         'role',
         'status',

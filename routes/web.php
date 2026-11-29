@@ -14,6 +14,11 @@ use App\Http\Controllers\Admin\AllocationController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\JobController;
 use App\Http\Controllers\Admin\MachineController;
+use App\Http\Controllers\Admin\PricingRuleController;
+use App\Http\Controllers\Admin\QuotationController;
+use App\Http\Controllers\OrderFileController;
+use App\Http\Controllers\Customer\PortalOrderController;
+use App\Http\Controllers\Customer\ProfileController;
 
 // Dashboard 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -44,6 +49,16 @@ Route::middleware(['auth', 'role:platform_admin'])->prefix('admin')->group(funct
 Route::middleware(['auth', 'role:press_responsible'])->prefix('press_responsible')->group(function () {
     Route::resource('units', UnitController::class);
     Route::resource('orders', OrderController::class);
+        Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+
+    Route::resource('pricing-rules', PricingRuleController::class)
+        ->parameters(['pricing-rules' => 'rule'])
+        ->except(['show']);
+
+    Route::post('orders/{order}/quotations', [QuotationController::class, 'store'])->name('quotations.store');
+    Route::get('quotations/{quotation}', [QuotationController::class, 'show'])->name('quotations.show');
+    Route::post('quotations/{quotation}/accept', [QuotationController::class, 'accept'])->name('quotations.accept');
+
     Route::resource('machines', MachineController::class)->except(['show']);
 
     // Allocation
@@ -63,4 +78,24 @@ Route::middleware(['auth', 'role:press_responsible,unit_manager,operator'])
         Route::get('jobs/{id}', [JobController::class, 'show'])->name('jobs.show');
         Route::post('jobs/{id}/advance', [JobController::class, 'advance'])->name('jobs.advance');
         Route::post('jobs/{id}/rework', [JobController::class, 'rework'])->name('jobs.rework');
+});
+
+// Artwork files: press responsible and customers (ownership checked in the controller)
+Route::middleware(['auth', 'role:press_responsible,customer'])->group(function () {
+    Route::post('order-files/{order}', [OrderFileController::class, 'store'])->name('files.store');
+    Route::get('files/{file}', [OrderFileController::class, 'download'])->name('files.download');
+});
+
+// Customer portal
+Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')->group(function () {
+    Route::get('orders', [PortalOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/create', [PortalOrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [PortalOrderController::class, 'store'])->name('orders.store');
+    Route::get('orders/{id}', [PortalOrderController::class, 'show'])->name('orders.show');
+    Route::post('orders/{id}/cancel', [PortalOrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('orders/{id}/reorder', [PortalOrderController::class, 'reorder'])->name('orders.reorder');
+    Route::post('quotations/{id}/accept', [PortalOrderController::class, 'acceptQuotation'])->name('quotations.accept');
+
+    Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
 });

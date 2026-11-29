@@ -2,19 +2,28 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use App\Models\Concerns\BelongsToTenant;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
 {
-    use SoftDeletes,BelongsToTenant;
+    use SoftDeletes, BelongsToTenant;
+
+    /** Statuses in lifecycle order (cancelled is separate) */
+    public const FLOW = [
+        'draft', 'quoted', 'confirmed', 'allocated',
+        'in_production', 'qc', 'ready', 'delivered',
+    ];
+
+    /** Statuses where the order can still be cancelled */
+    public const CANCELLABLE = ['draft', 'quoted', 'confirmed'];
 
     protected $fillable = [
         'tenant_id', 'customer_id', 'order_number', 'status',
-        'total_amount', 'deadline', 'notes',
+        'total_amount', 'deadline', 'notes', 'cancelled_at', 'cancel_reason',
     ];
 
     protected function casts(): array
@@ -22,6 +31,7 @@ class Order extends Model
         return [
             'deadline' => 'date',
             'total_amount' => 'decimal:2',
+            'cancelled_at' => 'datetime',
         ];
     }
 
@@ -40,17 +50,31 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    public function jobs(): HasMany
-    {
-        return $this->hasMany(ProductionJob::class);
-    }
-
     public function allocations(): HasMany
     {
         return $this->hasMany(Allocation::class);
     }
 
-            public static function generateOrderNumber(): string
+    public function jobs(): HasMany
+    {
+        return $this->hasMany(ProductionJob::class);
+    }
+
+    public function quotations(): HasMany
+    {
+        return $this->hasMany(Quotation::class)->orderByDesc('version');
+    }
+        public function files(): HasMany
+    {
+        return $this->hasMany(OrderFile::class)->orderByDesc('version');
+    }
+
+    public function canCancel(): bool
+    {
+        return in_array($this->status, self::CANCELLABLE, true);
+    }
+
+    public static function generateOrderNumber(): string
     {
         $year = now()->year;
         $count = self::withoutGlobalScopes()->withTrashed()

@@ -279,6 +279,14 @@
         background: rgba(255,255,255,0.3);
         color: #fff;
     }
+
+    /* While a modal is open, stop card animation and transform */
+    body.modal-open .unit-card {
+        animation: none !important;
+        transform: none !important;
+    }
+    .modal { z-index: 1060; }
+    .modal-backdrop { z-index: 1050; }
 </style>
 @endpush
 
@@ -404,45 +412,6 @@
                                 </button>
                             @endif
 
-                            {{-- Modal --}}
-                            <div class="modal fade" id="approveModal-{{ $alloc->id }}" tabindex="-1" role="dialog">
-                                <div class="modal-dialog" role="document">
-                                    <div class="modal-content">
-                                        <form action="{{ route('allocations.approve', $order) }}" method="POST">
-                                            @csrf
-                                            <input type="hidden" name="allocation_id" value="{{ $alloc->id }}">
-                                            <div class="modal-header" style="background: {{ $isRecommended ? '#26B99A' : '#3498DB' }}; color: #fff; border-radius: 5px 5px 0 0;">
-                                                <h4 class="modal-title" style="color: #fff;">
-                                                    <i class="fa fa-check-circle"></i>
-                                                    Approve {{ $alloc->unit->name }}?
-                                                </h4>
-                                            </div>
-                                            <div class="modal-body">
-                                                <p style="font-size: 16px;">
-                                                    Score: <strong style="font-size: 22px; color: #26B99A;">{{ $alloc->score }}</strong>/100
-                                                </p>
-                                                @if(!$isRecommended)
-                                                    <div class="alert alert-warning">
-                                                        <i class="fa fa-exclamation-triangle"></i>
-                                                        Ei unit <strong>recommended na</strong>। Override korle <strong>reason</strong> dite hobe।
-                                                    </div>
-                                                    <div class="form-group">
-                                                        <label>Override Reason <span class="text-danger">*</span></label>
-                                                        <textarea name="override_reason" class="form-control" rows="3" required placeholder="e.g. Machine maintenance in recommended unit"></textarea>
-                                                    </div>
-                                                @endif
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
-                                                <button type="submit" class="btn btn-success">
-                                                    <i class="fa fa-check"></i> Confirm
-                                                </button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-
                         </div>
                     </div>
                 @endforeach
@@ -486,12 +455,62 @@
         @else
             <div class="alert alert-warning text-center" style="background: #fff;">
                 <h4><i class="fa fa-exclamation-triangle"></i> No active units available</h4>
-                <p>Unit add koren, tarpor scorecard view koren।</p>
+                <p>Add a unit with a matching machine, then view the scorecard again.</p>
                 <a href="{{ route('units.create') }}" class="btn btn-primary">Add Unit</a>
             </div>
         @endif
 
     </div>
+
+    {{-- Approve / Override modals (kept outside the cards to avoid transform/overflow glitches) --}}
+    @if(count($allocations) > 0)
+        @foreach($allocations as $index => $alloc)
+            @php $isRecommended = $index === 0; @endphp
+            <div class="modal fade" id="approveModal-{{ $alloc->id }}" tabindex="-1" role="dialog">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <form action="{{ route('allocations.approve', $order) }}" method="POST" class="approve-form">
+                            @csrf
+                            <input type="hidden" name="allocation_id" value="{{ $alloc->id }}">
+
+                            <div class="modal-header" style="background: {{ $isRecommended ? '#26B99A' : '#3498DB' }}; color: #fff;">
+                                <h4 class="modal-title" style="color: #fff;">
+                                    <i class="fa fa-check-circle"></i>
+                                    {{ $isRecommended ? 'Approve' : 'Override with' }} {{ $alloc->unit->name }}?
+                                </h4>
+                            </div>
+
+                            <div class="modal-body">
+                                <p style="font-size: 16px;">
+                                    Score: <strong style="font-size: 22px; color: #26B99A;">{{ $alloc->score }}</strong>/100
+                                </p>
+
+                                @if(!$isRecommended)
+                                    <div class="alert alert-warning">
+                                        <i class="fa fa-exclamation-triangle"></i>
+                                        This unit is <strong>not the recommended one</strong>.
+                                        You must provide a <strong>reason</strong> to override.
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Override Reason <span class="text-danger">*</span></label>
+                                        <textarea name="override_reason" class="form-control" rows="3" required
+                                                  placeholder="e.g. Machine maintenance in recommended unit"></textarea>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fa fa-check"></i> Confirm
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    @endif
 
 @endsection
 
@@ -563,5 +582,19 @@
         }, 25);
     });
     @endif
+
+    // Move modals to <body> so they are never clipped by a parent container
+    document.querySelectorAll('.modal').forEach(function (modal) {
+        document.body.appendChild(modal);
+    });
+
+    // Prevent double submit (avoids duplicate production jobs)
+    document.querySelectorAll('.approve-form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var btn = form.querySelector('button[type=submit]');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Processing...';
+        });
+    });
 </script>
 @endpush

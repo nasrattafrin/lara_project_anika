@@ -110,7 +110,12 @@
                     </li>
                     <li>
                       <a href="{{ route('machines.index') }}">
-                          <i class="fa fa-cogs"></i> Machines
+                        <i class="fa fa-cogs"></i> Machines
+                      </a>
+                    </li>
+                    <li>
+                      <a href="{{ route('pricing-rules.index') }}">
+                        <i class="fa fa-tags"></i> Pricing Rules
                       </a>
                     </li>
                     <li>
@@ -198,19 +203,19 @@
                   @endrole
 
                   
-                  @role('customer')
+                    @role('customer')
                     <li>
                       <a><i class="fa fa-shopping-cart"></i> My Orders <span class="fa fa-chevron-down"></span></a>
                       <ul class="nav child_menu">
-                        <li><a href="#">All Orders</a></li>
-                        <li><a href="#">New Order</a></li>
+                        <li><a href="{{ route('portal.orders.index') }}">All Orders</a></li>
+                        <li><a href="{{ route('portal.orders.create') }}">New Order</a></li>
                       </ul>
                     </li>
                     <li>
                       <a href="#"><i class="fa fa-file-text"></i> My Invoices</a>
                     </li>
                     <li>
-                      <a href="#"><i class="fa fa-user"></i> My Profile</a>
+                      <a href="{{ route('portal.profile.edit') }}"><i class="fa fa-user"></i> My Profile</a>
                     </li>
                   @endrole
 

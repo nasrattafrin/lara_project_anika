@@ -19,9 +19,9 @@ class AllocationController extends Controller
 
        public function scorecard(Request $request, Order $order)
     {
-        if ($order->status === 'allocated') {
+         if ($order->status !== 'confirmed') {
             return redirect()->route('orders.show', $order)
-                ->with('error', 'This order is already allocated.');
+                ->with('error', 'Only confirmed orders can be allocated.');
         }
 
         $existing = Allocation::with(['unit', 'scores'])
@@ -58,6 +58,12 @@ class AllocationController extends Controller
      */
     public function approve(Request $request, Order $order)
     {
+
+        if ($order->status !== 'confirmed') {
+            return redirect()->route('orders.show', $order)
+                ->with('error', 'Only confirmed orders can be allocated.');
+        }
+        
         $validated = $request->validate([
             'allocation_id' => 'required|integer',
             'override_reason' => 'nullable|string|max:500',

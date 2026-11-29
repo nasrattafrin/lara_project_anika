@@ -4,25 +4,29 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $orders = Order::where('tenant_id', auth()->user()->tenant_id)
-            ->latest()
-            ->paginate(15);
+        // Tenant isolation is applied automatically by the BelongsToTenant scope
+          $query = Order::with(['items', 'customer'])->latest();
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $orders = $query->paginate(15)->withQueryString();
 
         return view('admin.orders.index', compact('orders'));
     }
 
     public function show(Order $order)
     {
-        // Security check
-        if ($order->tenant_id !== auth()->user()->tenant_id) {
-            abort(403);
-        }
-        $order->load(['items', 'allocations.unit', 'jobs.unit']);
+        $order->load(['items', 'customer', 'allocations.unit', 'jobs.unit', 'quotations', 'files.uploader']);
 
         return view('admin.orders.show', compact('order'));
     }
@@ -32,55 +36,64 @@ class OrderController extends Controller
         return view('admin.orders.create');
     }
 
-    public function store(\Illuminate\Http\Request $request)
+    /** New orders always start as a draft. Pricing comes next (quotation). */
+    public function store(Request $request)
     {
         $validated = $request->validate([
+            'customer_id' => ['nullable', Rule::exists('users', 'id')
+                    ->where('tenant_id', auth()->user()->tenant_id)
+                    ->where('role', 'customer'),],
             'product_name' => 'required|string|max:150',
+            'process_type' => 'required|in:offset,digital,large_format,screen',
             'quantity' => 'required|integer|min:1',
             'deadline' => 'required|date|after_or_equal:today',
             'notes' => 'nullable|string',
-            'process_type' => 'required|in:offset,digital,large_format,screen',
         ]);
 
-        $order = Order::create([
-            'tenant_id' => auth()->user()->tenant_id,
-            'order_number' => Order::generateOrderNumber(),
-            'status' => 'confirmed',
-            'deadline' => $validated['deadline'],
-            'notes' => $validated['notes'] ?? null,
-            'total_amount' => 0,
-        ]);
+        $order = DB::transaction(function () use ($validated) {
 
-        // Order item
-        $order->items()->create([
-            'product_name' => $validated['product_name'],
-            'quantity' => $validated['quantity'],
-            'unit_price' => 0,
-            'total_price' => 0,
-            'process_type' => $validated['process_type'],
-        ]);
+            $order = Order::create([
+                'tenant_id' => auth()->user()->tenant_id,
+                'order_number' => Order::generateOrderNumber(),
+                'customer_id' => $validated['customer_id'] ?? null,
+                'status' => 'draft',
+                'deadline' => $validated['deadline'],
+                'notes' => $validated['notes'] ?? null,
+                'total_amount' => 0,
+            ]);
 
-        return redirect()->route('allocations.scorecard', $order)
-            ->with('success', 'Order created. View scorecard to allocate.');
+            $order->items()->create([
+                'product_name' => $validated['product_name'],
+                'process_type' => $validated['process_type'],
+                'quantity' => $validated['quantity'],
+                'unit_price' => 0,
+                'total_price' => 0,
+            ]);
+
+            return $order;
+        });
+
+        return redirect()->route('orders.show', $order)
+            ->with('success', 'Order saved as draft. Generate a quotation next.');
     }
 
     public function edit(Order $order)
     {
-        if ($order->tenant_id !== auth()->user()->tenant_id) {
-            abort(403);
-        }
         return view('admin.orders.edit', compact('order'));
     }
 
-    public function update(\Illuminate\Http\Request $request, Order $order)
+    /**
+     * Only deadline and notes can be edited here.
+     * Status can change only through the workflow (quote, accept, allocate, production, cancel).
+     */
+    public function update(Request $request, Order $order)
     {
-        if ($order->tenant_id !== auth()->user()->tenant_id) {
-            abort(403);
+        if (!in_array($order->status, ['draft', 'quoted', 'confirmed'], true)) {
+            return back()->with('error', 'This order can no longer be edited.');
         }
 
         $validated = $request->validate([
-            'status' => 'required|in:draft,quoted,confirmed,allocated,in_production,qc,ready,delivered,cancelled',
-            'deadline' => 'nullable|date',
+            'deadline' => 'required|date|after_or_equal:today',
             'notes' => 'nullable|string',
         ]);
 
@@ -90,10 +103,35 @@ class OrderController extends Controller
             ->with('success', 'Order updated.');
     }
 
+    /** Cancel an order that has not been allocated yet */
+    public function cancel(Request $request, Order $order)
+    {
+        $data = $request->validate([
+            'cancel_reason' => 'required|string|max:255',
+        ]);
+
+        if (!$order->canCancel()) {
+            return back()->with('error', 'Only draft, quoted or confirmed orders can be cancelled.');
+        }
+
+        DB::transaction(function () use ($order, $data) {
+            $order->quotations()->where('status', 'sent')->update(['status' => 'rejected']);
+
+            $order->update([
+                'status' => 'cancelled',
+                'cancelled_at' => now(),
+                'cancel_reason' => $data['cancel_reason'],
+            ]);
+        });
+
+        return redirect()->route('orders.show', $order)
+            ->with('success', 'Order cancelled.');
+    }
+
     public function destroy(Order $order)
     {
-        if ($order->tenant_id !== auth()->user()->tenant_id) {
-            abort(403);
+        if (!in_array($order->status, ['draft', 'cancelled'], true)) {
+            return back()->with('error', 'Only draft or cancelled orders can be deleted.');
         }
 
         $order->delete();
