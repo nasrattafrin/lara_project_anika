@@ -129,11 +129,30 @@
                       <a><i class="fa fa-cogs"></i> Production <span class="fa fa-chevron-down"></span></a>
                       <ul class="nav child_menu">
                         <li><a href="{{ route('jobs.index') }}">Jobs</a></li>
-                        <li><a href="#">Transfers</a></li>
+                        <li><a href="{{ route('transfers.index') }}">Transfers</a></li>
+                      </ul>
+                    </li>
+                      <li>
+                      <a><i class="fa fa-file-text"></i> Finance <span class="fa fa-chevron-down"></span></a>
+                      <ul class="nav child_menu">
+                        <li><a href="{{ route('finance.invoices.index') }}">Invoices</a></li>
+                        <li><a href="{{ route('finance.payments.index') }}">Payments</a></li>
+                        <li><a href="{{ route('finance.receivables') }}">Receivables</a></li>
+                      </ul>
+                    </li>
+                       <li>
+                      <a><i class="fa fa-users"></i> HR &amp; Payroll <span class="fa fa-chevron-down"></span></a>
+                      <ul class="nav child_menu">
+                        <li><a href="{{ route('hr.employees.index') }}">Employees</a></li>
+                        <li><a href="{{ route('hr.attendance.index') }}">Attendance</a></li>
+                        <li><a href="{{ route('hr.attendance.summary') }}">Attendance Summary</a></li>
+                        <li><a href="{{ route('hr.leaves.index') }}">Leave Requests</a></li>
+                        <li><a href="{{ route('hr.payroll.index') }}">Payroll</a></li>
+                        <li><a href="{{ route('finance.expenses.index') }}">Expenses</a></li>
                       </ul>
                     </li>
                     <li>
-                      <a href="#"><i class="fa fa-cubes"></i> Inventory</a>
+                      <a href="{{ route('inventory.index') }}"><i class="fa fa-cubes"></i> Inventory</a>
                     </li>
                     <li>
                       <a href="#"><i class="fa fa-bar-chart"></i> Reports</a>
@@ -151,10 +170,18 @@
                       <a href="{{ route('jobs.index') }}"><i class="fa fa-tasks"></i> Assigned Jobs</a>
                     </li>
                     <li>
-                      <a href="#"><i class="fa fa-exchange"></i> Transfer Requests</a>
+                      <a href="{{ route('transfers.index') }}"><i class="fa fa-exchange"></i> Transfer Requests</a>
+                    </li>
+                       <li>
+                      <a href="{{ route('inventory.index') }}"><i class="fa fa-cubes"></i> Inventory</a>
                     </li>
                     <li>
-                      <a href="#"><i class="fa fa-users"></i> Staff</a>
+                      <a><i class="fa fa-users"></i> Staff <span class="fa fa-chevron-down"></span></a>
+                      <ul class="nav child_menu">
+                        <li><a href="{{ route('hr.employees.index') }}">Employees</a></li>
+                        <li><a href="{{ route('hr.attendance.index') }}">Attendance</a></li>
+                        <li><a href="{{ route('hr.leaves.index') }}">Leave Requests</a></li>
+                      </ul>
                     </li>
                     <li>
                       <a href="#"><i class="fa fa-cogs"></i> Machines</a>
@@ -166,23 +193,23 @@
                     <li>
                       <a><i class="fa fa-file-text"></i> Invoices <span class="fa fa-chevron-down"></span></a>
                       <ul class="nav child_menu">
-                        <li><a href="#">All Invoices</a></li>
-                        <li><a href="#">Create Invoice</a></li>
-                        <li><a href="#">Receivables</a></li>
+                        <li><a href="{{ route('finance.invoices.index') }}">All Invoices</a></li>
+                        <li><a href="{{ route('finance.invoices.create') }}">Create Invoice</a></li>
+                        <li><a href="{{ route('finance.receivables') }}">Receivables</a></li>
                       </ul>
                     </li>
                     <li>
-                      <a><i class="fa fa-money"></i> Payments <span class="fa fa-chevron-down"></span></a>
+                      <a href="{{ route('finance.payments.index') }}"><i class="fa fa-money"></i> Payments</a>
+                    </li>
+                     <li>
+                      <a href="{{ route('finance.expenses.index') }}"><i class="fa fa-credit-card"></i> Expenses</a>
+                    </li>
+                    <li>
+                      <a><i class="fa fa-users"></i> Payroll <span class="fa fa-chevron-down"></span></a>
                       <ul class="nav child_menu">
-                        <li><a href="#">All Payments</a></li>
-                        <li><a href="#">Record Payment</a></li>
+                        <li><a href="{{ route('hr.payroll.index') }}">Payroll Runs</a></li>
+                        <li><a href="{{ route('hr.employees.index') }}">Employees</a></li>
                       </ul>
-                    </li>
-                    <li>
-                      <a href="#"><i class="fa fa-credit-card"></i> Expenses</a>
-                    </li>
-                    <li>
-                      <a href="#"><i class="fa fa-users"></i> Payroll</a>
                     </li>
                     <li>
                       <a href="#"><i class="fa fa-bar-chart"></i> Reports</a>
@@ -212,7 +239,7 @@
                       </ul>
                     </li>
                     <li>
-                      <a href="#"><i class="fa fa-file-text"></i> My Invoices</a>
+                      <a href="{{ route('portal.invoices.index') }}"><i class="fa fa-file-text"></i> My Invoices</a>
                     </li>
                     <li>
                       <a href="{{ route('portal.profile.edit') }}"><i class="fa fa-user"></i> My Profile</a>

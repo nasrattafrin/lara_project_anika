@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -67,6 +68,10 @@ class Order extends Model
         public function files(): HasMany
     {
         return $this->hasMany(OrderFile::class)->orderByDesc('version');
+    }
+        public function invoice(): HasOne
+    {
+        return $this->hasOne(OrderInvoice::class)->where('status', '!=', 'cancelled');
     }
 
     public function canCancel(): bool

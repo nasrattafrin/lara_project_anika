@@ -8,6 +8,7 @@ use App\Models\ProductionJob;
 use App\Models\Tenant;
 use App\Models\Unit;
 use App\Models\User;
+use App\Models\OrderInvoice;
 
 class DashboardController extends Controller
 {
@@ -97,21 +98,33 @@ class DashboardController extends Controller
             'tenant'           => $tenant,
             'myUnit'           => $user->unit,
             'assignedJobs'     => $assignedJobs,
-            'transferRequests' => 0, // transfer feature not implemented yet
-            'staffCount'       => $user->unit_id
-                ? User::where('unit_id', $user->unit_id)->count()
+              'transferRequests' => $user->unit_id? \App\Models\JobTransfer::whereIn('status', \App\Models\JobTransfer::OPEN)
+                 ->where(fn ($q) => $q->where('from_unit_id', $user->unit_id)->orWhere('to_unit_id', $user->unit_id))
+                    ->count()
+                : 0,
+                'staffCount' => $user->unit_id
+                ? \App\Models\Employee::where('unit_id', $user->unit_id)->where('status', 'active')->count()
                 : 0,
         ]);
     }
 
     private function accountantDashboard($tenant)
     {
-        
+        $base = OrderInvoice::where('status', '!=', 'cancelled');
+
+        $collected = (float) (clone $base)->sum('paid_amount');
+        $pendingDues = (float) (clone $base)->selectRaw('COALESCE(SUM(total - paid_amount), 0) as due')->value('due');
+
+        // Gross margin = (revenue excluding tax - direct production cost) / revenue excluding tax
+        $netRevenue = (float) (clone $base)->selectRaw('COALESCE(SUM(total - tax_amount), 0) as revenue')->value('revenue');
+        $cost = (float) (clone $base)->sum('cost_amount');
+        $grossMargin = $netRevenue > 0 ? round((($netRevenue - $cost) / $netRevenue) * 100, 1) : 0;
+
         return view('dashboard.index', [
-            'totalInvoices' => 0,
-            'collected'     => 0,
-            'pendingDues'   => 0,
-            'grossMargin'   => 0,
+            'totalInvoices' => (clone $base)->count(),
+            'collected'     => $collected,
+            'pendingDues'   => $pendingDues,
+            'grossMargin'   => $grossMargin,
         ]);
     }
 
@@ -141,7 +154,7 @@ class DashboardController extends Controller
             'inProgress'      => (clone $orders)
                 ->whereIn('status', ['allocated', 'in_production', 'qc', 'ready'])->count(),
             'delivered'       => (clone $orders)->where('status', 'delivered')->count(),
-            'pendingInvoices' => 0, 
+            'pendingInvoices' => OrderInvoice::where('customer_id', $user->id)->whereIn('status', OrderInvoice::OPEN_STATUSES)->count(),
         ]); 
     }
 }

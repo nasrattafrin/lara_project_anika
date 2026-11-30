@@ -58,6 +58,22 @@
                             <button class="btn btn-success"><i class="fa fa-check"></i> {{ $buttonText[$next] }}</button>
                         </form>
                     @endif
+                         @if(in_array(auth()->user()->role, ['unit_manager', 'press_responsible']))
+                        @php
+                            $openTransfer = \App\Models\JobTransfer::where('production_job_id', $job->id)
+                                ->whereIn('status', \App\Models\JobTransfer::OPEN)->first();
+                        @endphp
+                        @if($openTransfer)
+                            <div class="alert alert-warning" style="margin-top:12px;">
+                                Transfer #{{ $openTransfer->id }} is {{ str_replace('_', ' ', $openTransfer->status) }}.
+                                <a href="{{ route('transfers.show', $openTransfer->id) }}">Open</a>
+                            </div>
+                        @elseif(auth()->user()->role === 'unit_manager' && in_array($job->status, ['queued', 'printing']))
+                            <a href="{{ route('transfers.create', $job->id) }}" class="btn btn-warning" style="margin-top:12px;">
+                                <i class="fa fa-exchange"></i> Request Transfer
+                            </a>
+                        @endif
+                    @endif
 
                     @if($job->status === 'qc')
                         <hr>

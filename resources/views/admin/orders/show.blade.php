@@ -88,6 +88,16 @@
                                 @endif
                             </td>
                         </tr>
+                            <tr>
+                            <th>Invoice</th>
+                            <td>
+                                @if($order->invoice)
+                                    <a href="{{ route('finance.invoices.show', $order->invoice) }}">{{ $order->invoice->invoice_number }}</a>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
+                            </td>
+                        </tr>
                         <tr><th>Notes</th><td>{{ $order->notes ?: '—' }}</td></tr>
                     </table>
 

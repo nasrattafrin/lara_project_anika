@@ -87,6 +87,14 @@
                             </div>
                         </form>
                     @endif
+                     @php
+                        $invoice = \App\Models\OrderInvoice::where('order_id', $order->id)->where('status', '!=', 'cancelled')->first();
+                    @endphp
+                    @if($invoice)
+                        <a href="{{ route('portal.invoices.show', $invoice->id) }}" class="btn btn-info">
+                            <i class="fa fa-file-text"></i> View Invoice {{ $invoice->invoice_number }}
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

@@ -60,6 +60,9 @@ class JobController extends Controller
     public function advance($id)
     {
         $job = $this->visibleJobs()->findOrFail($id);
+            if (\App\Models\JobTransfer::where('production_job_id', $job->id)->where('status', 'handed_over')->exists()) {
+            return back()->with('error', 'This job is in transit between units. Complete the transfer first.');
+        }
         $user = auth()->user();
         $next = $job->nextStatus();
 
@@ -87,6 +90,9 @@ class JobController extends Controller
         ]);
 
         $job = $this->visibleJobs()->findOrFail($id);
+             if (\App\Models\JobTransfer::where('production_job_id', $job->id)->where('status', 'handed_over')->exists()) {
+            return back()->with('error', 'This job is in transit between units. Complete the transfer first.');
+        }
 
         if ($job->status !== 'qc') {
             return back()->with('error', 'Rework can only be done from the QC stage.');

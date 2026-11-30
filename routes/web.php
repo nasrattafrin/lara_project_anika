@@ -19,6 +19,18 @@ use App\Http\Controllers\Admin\QuotationController;
 use App\Http\Controllers\OrderFileController;
 use App\Http\Controllers\Customer\PortalOrderController;
 use App\Http\Controllers\Customer\ProfileController;
+use App\Http\Controllers\Finance\InvoiceController as FinanceInvoiceController;
+use App\Http\Controllers\Finance\PaymentController as FinancePaymentController;
+use App\Http\Controllers\Finance\ReceivablesController;
+use App\Http\Controllers\Customer\PortalInvoiceController;
+use App\Http\Controllers\Admin\JobTransferController;
+use App\Http\Controllers\Inventory\ItemController;
+use App\Http\Controllers\Inventory\MovementController;
+use App\Http\Controllers\Hr\EmployeeController;
+use App\Http\Controllers\Hr\AttendanceController;
+use App\Http\Controllers\Hr\LeaveController;
+use App\Http\Controllers\Hr\PayrollController;
+use App\Http\Controllers\Finance\ExpenseController;
 
 // Dashboard 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -98,4 +110,108 @@ Route::middleware(['auth', 'role:customer'])->prefix('portal')->name('portal.')-
 
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('invoices', [PortalInvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('invoices/{id}', [PortalInvoiceController::class, 'show'])->name('invoices.show');
+});
+
+// Finance: read access for accountant and press responsible
+Route::middleware(['auth', 'role:accountant,press_responsible'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('invoices', [FinanceInvoiceController::class, 'index'])->name('invoices.index');
+    Route::get('invoices/create', [FinanceInvoiceController::class, 'create'])->name('invoices.create');
+    Route::get('invoices/{invoice}', [FinanceInvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('invoices/{invoice}/print', [FinanceInvoiceController::class, 'print'])->name('invoices.print');
+    Route::get('payments', [FinancePaymentController::class, 'index'])->name('payments.index');
+    Route::get('receivables', [ReceivablesController::class, 'index'])->name('receivables');
+});
+
+// Finance: only the accountant can create invoices and record payments
+Route::middleware(['auth', 'role:accountant'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('orders/{order}/invoice', [FinanceInvoiceController::class, 'createForOrder'])->name('invoices.create-for-order');
+    Route::post('orders/{order}/invoice', [FinanceInvoiceController::class, 'store'])->name('invoices.store');
+    Route::post('invoices/{invoice}/void', [FinanceInvoiceController::class, 'void'])->name('invoices.void');
+    Route::post('invoices/{invoice}/payments', [FinancePaymentController::class, 'store'])->name('payments.store');
+});
+// Inter-unit transfers
+Route::middleware(['auth', 'role:press_responsible,unit_manager'])->prefix('transfers')->name('transfers.')->group(function () {
+    Route::get('/', [JobTransferController::class, 'index'])->name('index');
+    Route::get('create/{job}', [JobTransferController::class, 'create'])->name('create');
+    Route::post('/', [JobTransferController::class, 'store'])->name('store');
+    Route::get('{id}', [JobTransferController::class, 'show'])->name('show');
+    Route::post('{id}/approve', [JobTransferController::class, 'approve'])->name('approve');
+    Route::post('{id}/reject', [JobTransferController::class, 'reject'])->name('reject');
+    Route::post('{id}/cancel', [JobTransferController::class, 'cancel'])->name('cancel');
+    Route::post('{id}/handover', [JobTransferController::class, 'handover'])->name('handover');
+    Route::post('{id}/receive', [JobTransferController::class, 'receive'])->name('receive');
+});
+
+// Inventory: item setup is only for the press responsible
+Route::middleware(['auth', 'role:press_responsible'])->prefix('inventory')->name('inventory.')->group(function () {
+    Route::get('items/create', [ItemController::class, 'create'])->name('create');
+    Route::post('items', [ItemController::class, 'store'])->name('store');
+    Route::get('items/{id}/edit', [ItemController::class, 'edit'])->name('edit');
+    Route::put('items/{id}', [ItemController::class, 'update'])->name('update');
+});
+
+// Inventory: viewing and posting movements (managers are limited inside the controller)
+Route::middleware(['auth', 'role:press_responsible,unit_manager'])->prefix('inventory')->name('inventory.')->group(function () {
+    Route::get('/', [ItemController::class, 'index'])->name('index');
+    Route::get('items/{id}', [ItemController::class, 'show'])->name('show');
+    Route::post('items/{id}/movements', [MovementController::class, 'store'])->name('movements.store');
+});
+// ---------- HR: press responsible only ----------
+Route::middleware(['auth', 'role:press_responsible'])->prefix('hr')->name('hr.')->group(function () {
+    Route::get('employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('employees/{id}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('employees/{id}', [EmployeeController::class, 'update'])->name('employees.update');
+
+    Route::post('leaves/{id}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
+    Route::post('leaves/{id}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
+
+    Route::post('payroll/{id}/approve', [PayrollController::class, 'approve'])->name('payroll.approve');
+});
+
+// ---------- HR / payroll: accountant only ----------
+Route::middleware(['auth', 'role:accountant'])->prefix('hr')->name('hr.')->group(function () {
+    Route::get('payroll/create', [PayrollController::class, 'create'])->name('payroll.create');
+    Route::post('payroll', [PayrollController::class, 'store'])->name('payroll.store');
+    Route::post('payroll/{id}/refresh', [PayrollController::class, 'refresh'])->name('payroll.refresh');
+    Route::put('payroll/items/{itemId}', [PayrollController::class, 'updateItem'])->name('payroll.items.update');
+    Route::post('payroll/{id}/pay', [PayrollController::class, 'pay'])->name('payroll.pay');
+    Route::delete('payroll/{id}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
+});
+
+// ---------- Attendance and leave requests: press responsible and unit manager ----------
+Route::middleware(['auth', 'role:press_responsible,unit_manager'])->prefix('hr')->name('hr.')->group(function () {
+    Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::get('attendance/summary', [AttendanceController::class, 'summary'])->name('attendance.summary');
+
+    Route::get('leaves', [LeaveController::class, 'index'])->name('leaves.index');
+    Route::get('leaves/create', [LeaveController::class, 'create'])->name('leaves.create');
+    Route::post('leaves', [LeaveController::class, 'store'])->name('leaves.store');
+});
+
+// ---------- Employee records (salary is hidden from unit managers inside the view) ----------
+Route::middleware(['auth', 'role:press_responsible,accountant,unit_manager'])->prefix('hr')->name('hr.')->group(function () {
+    Route::get('employees', [EmployeeController::class, 'index'])->name('employees.index');
+    Route::get('employees/{id}', [EmployeeController::class, 'show'])->name('employees.show');
+});
+
+// ---------- Payroll viewing: accountant and press responsible ----------
+Route::middleware(['auth', 'role:accountant,press_responsible'])->prefix('hr')->name('hr.')->group(function () {
+    Route::get('payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::get('payroll/{id}', [PayrollController::class, 'show'])->name('payroll.show');
+    Route::get('payroll/{id}/print', [PayrollController::class, 'print'])->name('payroll.print');
+    Route::get('payroll/items/{itemId}/payslip', [PayrollController::class, 'payslip'])->name('payroll.payslip');
+});
+
+// ---------- Expenses ----------
+Route::middleware(['auth', 'role:accountant'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+    Route::post('expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::delete('expenses/{id}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+});
+Route::middleware(['auth', 'role:accountant,press_responsible'])->prefix('finance')->name('finance.')->group(function () {
+    Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
 });

@@ -26,7 +26,7 @@ class OrderController extends Controller
 
     public function show(Order $order)
     {
-        $order->load(['items', 'customer', 'allocations.unit', 'jobs.unit', 'quotations', 'files.uploader']);
+        $order->load(['items', 'customer', 'allocations.unit', 'jobs.unit', 'quotations', 'files.uploader', 'invoice']);
 
         return view('admin.orders.show', compact('order'));
     }
