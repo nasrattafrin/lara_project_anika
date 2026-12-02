@@ -65,6 +65,12 @@ class InventoryService
                 'notes' => $notes,
                 'created_by' => auth()->id(),
             ]);
+                        Audit::log('stock.' . $type, $item, "{$type}: {$delta} {$item->measure_unit} of {$item->sku}", [
+                'balance_after' => $balance,
+                'reference' => $reference,
+            ]);
+
+            return $movement;
         });
     }
 }

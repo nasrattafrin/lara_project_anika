@@ -68,7 +68,12 @@
                                     <td>{{ $l->start_date->format('d M') }} - {{ $l->end_date->format('d M Y') }}</td>
                                     <td>{{ ucfirst($l->type) }}</td>
                                     <td>{{ $l->days }}</td>
-                                    <td>{{ ucfirst($l->status) }}</td>
+                                    <td>
+                                        {{ $l->statusLabel() }}
+                                        @if($l->status === 'partially_approved')
+                                            ({{ $l->approved_days }} of {{ $l->days }})
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr><td colspan="4" class="text-muted text-center">No leave requests.</td></tr>

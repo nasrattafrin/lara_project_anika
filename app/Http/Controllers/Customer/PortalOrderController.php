@@ -10,6 +10,7 @@ use App\Services\QuotationService;
 use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Audit;
 
 class PortalOrderController extends Controller
 {
@@ -132,6 +133,7 @@ class PortalOrderController extends Controller
 
         DB::transaction(function () use ($order, $data) {
             $order->quotations()->where('status', 'sent')->update(['status' => 'rejected']);
+                     Audit::log('order.cancelled', $order, "Order {$order->order_number} cancelled: {$data['cancel_reason']}");
 
             $order->update([
                 'status' => 'cancelled',

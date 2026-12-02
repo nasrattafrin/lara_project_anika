@@ -85,6 +85,13 @@ class InvoiceService
                 'notes' => $notes,
                 'created_by' => auth()->id(),
             ]);
+
+                 Audit::log('invoice.created', $invoice, "Invoice {$invoice->invoice_number} created for {$order->order_number}: ৳" . number_format($total, 2), [
+                'discount' => $discount,
+                'due_date' => $invoice->due_date->toDateString(),
+            ]);
+
+            return $invoice;
         });
     }
 
@@ -149,6 +156,11 @@ class InvoiceService
                 'status' => $paid >= (float) $invoice->total - 0.001 ? 'paid' : 'partially_paid',
             ]);
 
+                 Audit::log('payment.recorded', $payment, "Payment ৳" . number_format($amount, 2) . " ({$method}) on {$invoice->invoice_number}", [
+                'reference' => $reference,
+                'balance_after' => $invoice->balance(),
+            ]);
+
             return $payment;
         });
     }
@@ -172,6 +184,7 @@ class InvoiceService
                 'void_reason' => $reason,
                 'voided_at' => now(),
             ]);
+             Audit::log('invoice.voided', $invoice, "Invoice {$invoice->invoice_number} voided: {$reason}");
 
             return $invoice;
         });

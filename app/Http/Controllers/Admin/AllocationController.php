@@ -10,6 +10,7 @@ use App\Models\ProductionJob;
 use App\Services\AllocationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Services\Audit;
 
 class AllocationController extends Controller
 {
@@ -56,20 +57,19 @@ class AllocationController extends Controller
     /**
      * Selected unit approve
      */
-    public function approve(Request $request, Order $order)
+     public function approve(Request $request, Order $order)
     {
-
         if ($order->status !== 'confirmed') {
             return redirect()->route('orders.show', $order)
                 ->with('error', 'Only confirmed orders can be allocated.');
         }
-        
+
         $validated = $request->validate([
             'allocation_id' => 'required|integer',
             'override_reason' => 'nullable|string|max:500',
         ]);
 
-        // Allocation ta obossoi ei order er hote hobe
+        // The allocation must belong to this order
         $allocation = Allocation::where('order_id', $order->id)
             ->where('id', $validated['allocation_id'])
             ->firstOrFail();
@@ -83,7 +83,7 @@ class AllocationController extends Controller
             return back()->with('error', 'An override reason is required when you select a different unit.');
         }
 
-        DB::transaction(function () use ($allocation, $order, $validated) {
+        DB::transaction(function () use ($allocation, $order, $validated, $isOverride, $recommended) {
             $allocation->update([
                 'status' => 'approved',
                 'approved_by' => auth()->id(),
@@ -97,7 +97,6 @@ class AllocationController extends Controller
 
             $order->update(['status' => 'allocated']);
 
-            // ===== Step 2: Production Job toiri =====
             $job = ProductionJob::create([
                 'unit_id'      => $allocation->unit_id,
                 'order_id'     => $order->id,
@@ -115,6 +114,19 @@ class AllocationController extends Controller
                 'to_status'         => 'queued',
                 'note'              => 'Job created from approved allocation',
             ]);
+
+            Audit::log(
+                $isOverride ? 'allocation.overridden' : 'allocation.approved',
+                $order,
+                "Order {$order->order_number} allocated to unit #{$allocation->unit_id}" . ($isOverride ? ' (override)' : ''),
+                [
+                    'allocation_id' => $allocation->id,
+                    'unit_id' => $allocation->unit_id,
+                    'score' => (float) $allocation->score,
+                    'recommended_unit_id' => $recommended?->unit_id,
+                    'override_reason' => $validated['override_reason'] ?? null,
+                ]
+            );
         });
 
         return redirect()->route('orders.show', $order)

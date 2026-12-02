@@ -5,13 +5,17 @@ namespace App\Http\Controllers\Hr;
 use App\Http\Controllers\Controller;
 use App\Models\Employee;
 use App\Models\LeaveRequest;
+use App\Services\LeaveAdvisor;
 use App\Services\LeaveService;
 use DomainException;
 use Illuminate\Http\Request;
 
 class LeaveController extends Controller
 {
-    public function __construct(private LeaveService $service) {}
+    public function __construct(
+        private LeaveService $service,
+        private LeaveAdvisor $advisor
+    ) {}
 
     public function index(Request $request)
     {
@@ -56,18 +60,52 @@ class LeaveController extends Controller
         return redirect()->route('hr.leaves.index')->with('success', 'Leave request sent for approval.');
     }
 
+    /** Day by day review page with the smart suggestion */
+    public function review($id)
+    {
+        $leave = LeaveRequest::with('employee.unit')->findOrFail($id);
+
+        if (!$leave->isPending()) {
+            return redirect()->route('hr.leaves.index')->with('error', 'This request was already decided.');
+        }
+
+        $analysis = $this->advisor->analyze($leave);
+
+        return view('hr.leaves.review', compact('leave', 'analysis'));
+    }
+
     public function approve(Request $request, $id)
     {
         $leave = LeaveRequest::findOrFail($id);
-        $data = $request->validate(['decision_note' => 'nullable|string|max:255']);
+
+        $data = $request->validate([
+            'dates' => 'required|array|min:1',
+            'dates.*' => 'date_format:Y-m-d',
+            'decision_note' => 'nullable|string|max:255',
+            'rest_as_unpaid' => 'nullable|boolean',
+        ], [
+            'dates.required' => 'Select at least one day to approve, or reject the request.',
+            'dates.min' => 'Select at least one day to approve, or reject the request.',
+        ]);
 
         try {
-            $this->service->approve($leave, $data['decision_note'] ?? null);
+            $this->service->approve(
+                $leave,
+                $data['dates'],
+                $data['decision_note'] ?? null,
+                $request->boolean('rest_as_unpaid')
+            );
         } catch (DomainException $e) {
-            return back()->with('error', $e->getMessage());
+            return back()->withInput()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Leave approved. The days were added to the attendance sheet.');
+        $leave->refresh();
+
+        $message = $leave->status === 'approved'
+            ? "Leave approved for all {$leave->days} day(s)."
+            : "Leave partly approved: {$leave->approved_days} of {$leave->days} day(s).";
+
+        return redirect()->route('hr.leaves.index')->with('success', $message);
     }
 
     public function reject(Request $request, $id)
@@ -81,6 +119,6 @@ class LeaveController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return back()->with('success', 'Leave rejected.');
+        return redirect()->route('hr.leaves.index')->with('success', 'Leave rejected.');
     }
 }

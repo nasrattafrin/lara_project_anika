@@ -10,6 +10,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Services\Audit;
 
 class EmployeeController extends Controller
 {
@@ -96,10 +97,21 @@ class EmployeeController extends Controller
     {
         $employee = Employee::findOrFail($id);
         $data = $this->validated($request, $employee);
+        $watched = ['basic_salary', 'allowance', 'overtime_rate', 'status', 'unit_id'];
+        $before = $employee->only($watched);
 
-        DB::transaction(function () use ($employee, $data) {
+        DB::transaction(function () use ($employee, $data, $watched, $before) {
             $employee->update($data);
             $this->syncUser($employee);
+
+            $after = $employee->fresh()->only($watched);
+
+            if ($before != $after) {
+                Audit::log('employee.updated', $employee, "Employee {$employee->employee_code} pay or status changed", [
+                    'before' => $before,
+                    'after' => $after,
+                ]);
+            }
         });
 
         return redirect()->route('hr.employees.show', $employee->id)->with('success', 'Employee updated.');

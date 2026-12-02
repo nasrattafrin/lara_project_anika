@@ -31,6 +31,7 @@ use App\Http\Controllers\Hr\AttendanceController;
 use App\Http\Controllers\Hr\LeaveController;
 use App\Http\Controllers\Hr\PayrollController;
 use App\Http\Controllers\Finance\ExpenseController;
+use App\Http\Controllers\AuditLogController;
 
 // Dashboard 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -164,6 +165,7 @@ Route::middleware(['auth', 'role:press_responsible'])->prefix('hr')->name('hr.')
     Route::post('employees', [EmployeeController::class, 'store'])->name('employees.store');
     Route::get('employees/{id}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
     Route::put('employees/{id}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::get('leaves/{id}/review', [LeaveController::class, 'review'])->name('leaves.review');
 
     Route::post('leaves/{id}/approve', [LeaveController::class, 'approve'])->name('leaves.approve');
     Route::post('leaves/{id}/reject', [LeaveController::class, 'reject'])->name('leaves.reject');
@@ -214,4 +216,8 @@ Route::middleware(['auth', 'role:accountant'])->prefix('finance')->name('finance
 });
 Route::middleware(['auth', 'role:accountant,press_responsible'])->prefix('finance')->name('finance.')->group(function () {
     Route::get('expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+});
+// Audit log: press responsible (own press) and platform admin (all presses)
+Route::middleware(['auth', 'role:press_responsible,platform_admin'])->group(function () {
+    Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
 });

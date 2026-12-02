@@ -64,16 +64,23 @@ class Employee extends Model
     }
 
     /** Paid leave days already approved or waiting for approval in a year */
+       /**
+     * Paid leave days used or reserved in a year:
+     * pending requests count the requested days, decided requests count only the approved days.
+     */
     public function paidLeaveCommitted(int $year, ?int $exceptRequestId = null): int
     {
-        return (int) $this->leaves()
+        $requests = $this->leaves()
             ->where('type', 'paid')
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'partially_approved'])
             ->whereYear('start_date', $year)
             ->when($exceptRequestId, fn ($q) => $q->where('id', '!=', $exceptRequestId))
-            ->sum('days');
-    }
+            ->get(['status', 'days', 'approved_days']);
 
+        return (int) $requests->sum(
+            fn ($r) => $r->status === 'pending' ? $r->days : $r->approved_days
+        );
+    }
     public function paidLeaveRemaining(int $year): int
     {
         return max(0, (int) $this->paid_leave_quota - $this->paidLeaveCommitted($year));

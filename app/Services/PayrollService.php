@@ -116,6 +116,7 @@ class PayrollService
                 'approved_by' => auth()->id(),
                 'approved_at' => now(),
             ]);
+                        Audit::log('payroll.approved', $run, "Payroll {$run->period} approved", ['total_net' => (float) $run->total_net]);
         });
     }
 
@@ -161,6 +162,7 @@ class PayrollService
                 ]);
             }
         });
+                    Audit::log('payroll.paid', $run, "Payroll {$run->period} marked as paid on {$paidAt}", ['total_net' => (float) $run->total_net]);
     }
 
     public function deleteDraft(PayrollRun $run): void

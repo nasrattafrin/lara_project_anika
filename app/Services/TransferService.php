@@ -244,6 +244,7 @@ class TransferService
     }
 
     /** Custody trail: the job history shows every transfer step */
+       /** Custody trail: the job history and the audit log both show every transfer step */
     private function log(ProductionJob $job, string $note): void
     {
         JobStatusLog::create([
@@ -253,5 +254,7 @@ class TransferService
             'to_status' => $job->status,
             'note' => $note,
         ]);
+
+        Audit::log('transfer.event', $job, $note);
     }
 }

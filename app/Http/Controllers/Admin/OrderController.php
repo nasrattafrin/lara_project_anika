@@ -7,6 +7,7 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Services\Audit;
 
 class OrderController extends Controller
 {
@@ -108,7 +109,11 @@ class OrderController extends Controller
     {
         $data = $request->validate([
             'cancel_reason' => 'required|string|max:255',
+            
+            
+
         ]);
+        
 
         if (!$order->canCancel()) {
             return back()->with('error', 'Only draft, quoted or confirmed orders can be cancelled.');
@@ -116,6 +121,7 @@ class OrderController extends Controller
 
         DB::transaction(function () use ($order, $data) {
             $order->quotations()->where('status', 'sent')->update(['status' => 'rejected']);
+            Audit::log('order.cancelled', $order, "Order {$order->order_number} cancelled: {$data['cancel_reason']}");
 
             $order->update([
                 'status' => 'cancelled',

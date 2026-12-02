@@ -118,6 +118,11 @@ class QuotationService
                 'status' => 'quoted',
                 'total_amount' => $final,
             ]);
+                Audit::log('quotation.generated', $quotation, "Quotation v{$version} for {$order->order_number}: ৳" . number_format($final, 2), [
+                'calculated_total' => $calculated,
+                'final_total' => $final,
+                'override_reason' => $overrideTotal !== null ? $overrideReason : null,
+            ]);
 
             return $quotation;
         });
@@ -165,6 +170,9 @@ class QuotationService
             $order->update([
                 'status' => 'confirmed',
                 'total_amount' => $quotation->final_total,
+            ]);
+                 Audit::log('quotation.accepted', $quotation, "Quotation v{$quotation->version} accepted for {$order->order_number}", [
+                'final_total' => (float) $quotation->final_total,
             ]);
 
             return $quotation;

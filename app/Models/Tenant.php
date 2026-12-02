@@ -76,6 +76,16 @@ class Tenant extends Model
     {
         return $this->status === 'expired';
     }
+     /** Can the users of this press use the system right now? */
+    public function canAccess(): bool
+    {
+        if ($this->isActive()) {
+            return true;
+        }
+
+        return $this->isTrial()
+            && (!$this->trial_ends_at || $this->trial_ends_at->isFuture());
+    }
 
     
 

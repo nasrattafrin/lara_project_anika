@@ -7,6 +7,7 @@ use App\Models\Plan;
 use App\Models\Tenant;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Services\Audit;
 
 class TenantController extends Controller
 {
@@ -77,7 +78,19 @@ class TenantController extends Controller
             $validated['suspension_reason'] = null;
         }
 
+         $oldStatus = $tenant->status;
+
         $tenant->update($validated);
+
+        if ($oldStatus !== $tenant->status) {
+            Audit::log(
+                'tenant.status_changed',
+                $tenant,
+                "Press {$tenant->name}: {$oldStatus} to {$tenant->status}",
+                ['reason' => $validated['suspension_reason'] ?? null],
+                $tenant->id
+            );
+        }
 
         return redirect()->route('tenants.index')
             ->with('success', 'Tenant updated successfully!');

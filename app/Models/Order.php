@@ -79,11 +79,23 @@ class Order extends Model
         return in_array($this->status, self::CANCELLABLE, true);
     }
 
-    public static function generateOrderNumber(): string
+       /**
+     * Order numbers run separately for every press: ORD-2026-0001.
+     * Call this inside a DB transaction, the tenant row lock then
+     * stops two orders from getting the same number.
+     */
+    public static function generateOrderNumber(?int $tenantId = null): string
     {
+        $tenantId = $tenantId ?? auth()->user()?->tenant_id;
+
+        Tenant::whereKey($tenantId)->lockForUpdate()->first();
+
         $year = now()->year;
+
         $count = self::withoutGlobalScopes()->withTrashed()
-            ->whereYear('created_at', $year)->count() + 1;
+            ->where('tenant_id', $tenantId)
+            ->whereYear('created_at', $year)
+            ->count() + 1;
 
         return 'ORD-' . $year . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
     }

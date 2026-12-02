@@ -95,7 +95,9 @@
                     <li>
                       <a><i class="fa fa-shield"></i> Platform <span class="fa fa-chevron-down"></span></a>
                       <ul class="nav child_menu">
-                        <li><a href="#">Admins</a></li>
+                        <li>
+                      <a href="{{ route('audit.index') }}"><i class="fa fa-history"></i> Audit Log</a>
+                    </li>
                         <li><a href="#">Audit Logs</a></li>
                       </ul>
                     </li>
