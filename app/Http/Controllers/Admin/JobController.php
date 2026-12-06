@@ -4,18 +4,21 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\JobStatusLog;
+use App\Models\JobTransfer;
 use App\Models\ProductionJob;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Audit;
+use DomainException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class JobController extends Controller
 {
     /**
-     * Ei user ja ja job dekhte pabe tar query.
-     * - Tenant scope: Unit er global scope diye automatic
-     * - Unit manager / operator: shudhu nijer unit er job
+     * Jobs this user may see:
+     * - tenant isolation comes from the Unit scope
+     * - unit managers and operators see only the jobs of their own unit
      */
     private function visibleJobs()
     {
@@ -29,6 +32,11 @@ class JobController extends Controller
         }
 
         return $query;
+    }
+
+    private function inTransit(ProductionJob $job): bool
+    {
+        return JobTransfer::where('production_job_id', $job->id)->where('status', 'handed_over')->exists();
     }
 
     public function index(Request $request)
@@ -54,35 +62,77 @@ class JobController extends Controller
         return view('admin.jobs.show', compact('job'));
     }
 
+    /** Printable job card with a QR code that opens the scan page */
+    public function card($id)
+    {
+        $job = $this->visibleJobs()->with(['order.items', 'order.files', 'unit.tenant'])->findOrFail($id);
+
+        return view('admin.jobs.card', compact('job'));
+    }
+
+    /** Type a job number when there is no camera: goes to the same page the QR code opens */
+    public function find(Request $request)
+    {
+        $data = $request->validate(['code' => 'required|string|max:30']);
+
+        $code = strtoupper(trim($data['code']));
+
+        if (!$this->visibleJobs()->where('job_number', $code)->exists()) {
+            return back()->with('error', 'No job with this number was found in your unit.');
+        }
+
+        return redirect()->route('jobs.scan', $code);
+    }
+
+    /** Mobile friendly page that the QR code opens */
+    public function scan(string $code)
+    {
+        $job = $this->visibleJobs()
+            ->with(['logs.actor', 'order.items'])
+            ->where('job_number', strtoupper($code))
+            ->firstOrFail();
+
+        $inTransit = $this->inTransit($job);
+
+        return view('admin.jobs.scan', compact('job', 'inTransit'));
+    }
+
     /**
-     * Pore'r stage e nao (queued -> printing -> qc -> ready -> delivered)
+     * Move to the next stage (queued, printing, qc, ready, delivered).
+     * The optional "from" field makes a double tap harmless: the second request is refused.
      */
-    public function advance($id)
+    public function advance(Request $request, $id)
     {
         $job = $this->visibleJobs()->findOrFail($id);
-            if (\App\Models\JobTransfer::where('production_job_id', $job->id)->where('status', 'handed_over')->exists()) {
+        $user = auth()->user();
+
+        if ($this->inTransit($job)) {
             return back()->with('error', 'This job is in transit between units. Complete the transfer first.');
         }
-        $user = auth()->user();
+
         $next = $job->nextStatus();
 
         if (!$next) {
-            return back()->with('error', 'The job is already in the final stage.');
+            return back()->with('error', 'This job is already delivered.');
         }
 
-        // Delivery confirm shudhu manager / press responsible korte pare
+        // Delivery can only be confirmed by a manager or the press responsible
         if ($next === 'delivered' && $user->role === User::ROLE_OPERATOR) {
-            abort(403, 'Operator cannot confirm delivery.');
+            abort(403, 'Operators cannot confirm delivery.');
         }
 
-        $this->moveTo($job, $next, 'Stage advanced');
+        $via = $request->input('via') === 'scan' ? ' via QR scan' : '';
+
+        try {
+            $this->moveTo($job, $next, 'Stage advanced' . $via, false, $request->input('from'));
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with('success', "Job moved to: {$next}");
     }
 
-    /**
-     * QC fail hole rework e pathao (qc -> printing)
-     */
+    /** QC failed: send the job back to printing (qc -> printing) */
     public function rework(Request $request, $id)
     {
         $data = $request->validate([
@@ -90,22 +140,36 @@ class JobController extends Controller
         ]);
 
         $job = $this->visibleJobs()->findOrFail($id);
-             if (\App\Models\JobTransfer::where('production_job_id', $job->id)->where('status', 'handed_over')->exists()) {
+
+        if ($this->inTransit($job)) {
             return back()->with('error', 'This job is in transit between units. Complete the transfer first.');
         }
 
         if ($job->status !== 'qc') {
-            return back()->with('error', 'Rework can only be done from the QC stage.');
+            return back()->with('error', 'Rework can only be requested from the QC stage.');
         }
 
-        $this->moveTo($job, 'printing', 'Rework: ' . $data['note'], true);
+        $via = $request->input('via') === 'scan' ? ' (via QR scan)' : '';
+
+        try {
+            $this->moveTo($job, 'printing', 'Rework: ' . $data['note'] . $via, true, 'qc');
+        } catch (DomainException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return back()->with('success', 'Job sent back to printing for rework.');
     }
 
-    private function moveTo(ProductionJob $job, string $to, string $note, bool $isRework = false): void
+    private function moveTo(ProductionJob $job, string $to, string $note, bool $isRework = false, ?string $expectedFrom = null): void
     {
-        DB::transaction(function () use ($job, $to, $note, $isRework) {
+        DB::transaction(function () use ($job, $to, $note, $isRework, $expectedFrom) {
+            // Lock the row: two quick taps can never move the job twice
+            $job = ProductionJob::whereKey($job->id)->lockForUpdate()->firstOrFail();
+
+            if ($expectedFrom !== null && $expectedFrom !== '' && $job->status !== $expectedFrom) {
+                throw new DomainException("The job is already in the {$job->status} stage. Please check the current stage.");
+            }
+
             $from = $job->status;
 
             $job->status = $to;
@@ -126,7 +190,9 @@ class JobController extends Controller
                 'note'              => $note,
             ]);
 
-            // Order er status o sync koro
+            Audit::log('job.stage', $job, "Job {$job->job_number}: {$from} to {$to}", ['note' => $note]);
+
+            // Keep the order status in step with the job
             $orderStatus = match ($to) {
                 'printing'  => 'in_production',
                 'qc'        => 'qc',

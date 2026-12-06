@@ -20,6 +20,12 @@
         <div class="title_left"><h3>Job {{ $job->job_number }}</h3></div>
         <div class="title_right">
             <a href="{{ route('jobs.index') }}" class="btn btn-default pull-right"><i class="fa fa-arrow-left"></i> Back</a>
+                        <a href="{{ route('jobs.card', $job->id) }}" target="_blank" class="btn btn-info pull-right">
+                <i class="fa fa-qrcode"></i> Print Job Card
+            </a>
+            <a href="{{ route('jobs.scan', $job->job_number) }}" class="btn btn-default pull-right">
+                <i class="fa fa-mobile"></i> Scan view
+            </a>
         </div>
     </div>
     <div class="clearfix"></div>

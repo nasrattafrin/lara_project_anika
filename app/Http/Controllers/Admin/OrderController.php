@@ -145,4 +145,14 @@ class OrderController extends Controller
         return redirect()->route('orders.index')
             ->with('success', 'Order deleted.');
     }
+
+        /** Make the old tracking link useless, for example when it was shared by mistake */
+    public function regenerateTracking(Order $order)
+    {
+        $order->forceFill(['tracking_code' => Order::newTrackingCode()])->save();
+
+        Audit::log('order.tracking_regenerated', $order, "Tracking code of {$order->order_number} was regenerated");
+
+        return back()->with('success', 'A new tracking code was created. The old link no longer works.');
+    }
 }

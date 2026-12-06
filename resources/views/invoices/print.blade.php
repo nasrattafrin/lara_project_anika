@@ -152,6 +152,21 @@
             <h3>Notes</h3>
             <div>{{ $invoice->notes }}</div>
         @endif
+                @php
+            $trackOrder = $invoice->order;
+            $trackUrl = ($trackOrder && $trackOrder->tracking_code) ? $trackOrder->trackingUrl() : null;
+            $trackQr = $trackUrl ? app(\App\Services\QrCode::class)->svg($trackUrl, 100) : null;
+        @endphp
+        @if($trackUrl)
+            <div style="display:flex; align-items:center; gap:14px; margin-top:26px; padding-top:14px; border-top:1px solid #e6e6e6;">
+                @if($trackQr)<div>{!! $trackQr !!}</div>@endif
+                <div class="muted">
+                    <strong style="color:#222;">Track your order</strong><br>
+                    Scan the code or open {{ url('/track') }}<br>
+                    Tracking code: <strong style="color:#222;">{{ $trackOrder->trackingCodeFormatted() }}</strong>
+                </div>
+            </div>
+        @endif
 
         <div class="foot">Thank you for your business.</div>
     </div>

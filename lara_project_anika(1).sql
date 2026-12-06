@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 02, 2026 at 09:27 AM
+-- Generation Time: Dec 06, 2026 at 05:07 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -61,7 +61,9 @@ INSERT INTO `allocations` (`id`, `order_id`, `unit_id`, `status`, `score`, `appr
 (110, 5, 4, 'approved', 95.25, 3, 'oy980o89yp0', '2026-11-28 22:00:21', '2026-11-28 22:00:00', '2026-11-28 22:00:21'),
 (111, 6, 1, 'approved', 95.25, 3, NULL, '2026-11-28 23:02:09', '2026-11-28 23:02:02', '2026-11-28 23:02:09'),
 (112, 6, 2, 'rejected', 88.64, NULL, NULL, NULL, '2026-11-28 23:02:03', '2026-11-28 23:02:09'),
-(113, 6, 4, 'rejected', 93.02, NULL, NULL, NULL, '2026-11-28 23:02:03', '2026-11-28 23:02:09');
+(113, 6, 4, 'rejected', 93.02, NULL, NULL, NULL, '2026-11-28 23:02:03', '2026-11-28 23:02:09'),
+(114, 8, 2, 'suggested', 91.61, NULL, NULL, NULL, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(115, 8, 3, 'suggested', 100.00, NULL, NULL, NULL, '2026-12-02 22:43:45', '2026-12-02 22:43:45');
 
 -- --------------------------------------------------------
 
@@ -169,7 +171,17 @@ INSERT INTO `allocation_scores` (`id`, `allocation_id`, `factor`, `weight`, `raw
 (562, 113, 'workload', 25.00, 91.07, 22.77, '2026-11-28 23:02:03', '2026-11-28 23:02:03'),
 (563, 113, 'cost', 20.00, 100.00, 20.00, '2026-11-28 23:02:03', '2026-11-28 23:02:03'),
 (564, 113, 'history', 15.00, 75.00, 11.25, '2026-11-28 23:02:03', '2026-11-28 23:02:03'),
-(565, 113, 'quality', 10.00, 90.00, 9.00, '2026-11-28 23:02:03', '2026-11-28 23:02:03');
+(565, 113, 'quality', 10.00, 90.00, 9.00, '2026-11-28 23:02:03', '2026-11-28 23:02:03'),
+(566, 114, 'on_time', 30.00, 100.00, 30.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(567, 114, 'workload', 25.00, 100.00, 25.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(568, 114, 'cost', 20.00, 81.82, 16.36, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(569, 114, 'history', 15.00, 75.00, 11.25, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(570, 114, 'quality', 10.00, 90.00, 9.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(571, 115, 'on_time', 30.00, 100.00, 30.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(572, 115, 'workload', 25.00, 100.00, 25.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(573, 115, 'cost', 20.00, 100.00, 20.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(574, 115, 'history', 15.00, 100.00, 15.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45'),
+(575, 115, 'quality', 10.00, 100.00, 10.00, '2026-12-02 22:43:45', '2026-12-02 22:43:45');
 
 -- --------------------------------------------------------
 
@@ -208,7 +220,21 @@ INSERT INTO `attendance_records` (`id`, `tenant_id`, `employee_id`, `work_date`,
 (11, 1, 3, '2026-12-08', 'unpaid_leave', 0.00, 'Leave request #2', 3, '2026-12-01 01:09:05', '2026-12-01 01:09:05'),
 (12, 1, 3, '2026-12-09', 'unpaid_leave', 0.00, 'Leave request #2', 3, '2026-12-01 01:09:05', '2026-12-01 01:09:05'),
 (13, 1, 3, '2026-12-10', 'unpaid_leave', 0.00, 'Leave request #2', 3, '2026-12-01 01:09:05', '2026-12-01 01:09:05'),
-(14, 1, 3, '2026-12-11', 'unpaid_leave', 0.00, 'Leave request #2', 3, '2026-12-01 01:09:05', '2026-12-01 01:09:05');
+(14, 1, 3, '2026-12-11', 'unpaid_leave', 0.00, 'Leave request #2', 3, '2026-12-01 01:09:05', '2026-12-01 01:09:05'),
+(15, 1, 1, '2026-12-11', 'unpaid_leave', 0.00, 'Leave request #3', 3, '2026-12-03 00:13:42', '2026-12-03 00:13:42'),
+(16, 1, 1, '2026-12-12', 'unpaid_leave', 0.00, 'Leave request #3', 3, '2026-12-03 00:13:43', '2026-12-03 00:13:43'),
+(17, 1, 1, '2026-12-13', 'unpaid_leave', 0.00, 'Leave request #3', 3, '2026-12-03 00:13:43', '2026-12-03 00:13:43'),
+(18, 1, 3, '2026-12-19', 'paid_leave', 0.00, 'Leave request #4', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(19, 1, 3, '2026-12-20', 'paid_leave', 0.00, 'Leave request #4', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(20, 1, 3, '2026-12-21', 'paid_leave', 0.00, 'Leave request #4', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(21, 1, 3, '2026-12-18', 'unpaid_leave', 0.00, 'Leave request #4: not approved, counted as unpaid leave', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(22, 1, 3, '2026-12-22', 'unpaid_leave', 0.00, 'Leave request #4: not approved, counted as unpaid leave', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(23, 1, 3, '2026-12-23', 'unpaid_leave', 0.00, 'Leave request #4: not approved, counted as unpaid leave', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(24, 1, 3, '2026-12-24', 'unpaid_leave', 0.00, 'Leave request #4: not approved, counted as unpaid leave', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(25, 1, 3, '2026-12-25', 'unpaid_leave', 0.00, 'Leave request #4: not approved, counted as unpaid leave', 3, '2026-12-03 00:26:07', '2026-12-03 00:26:07'),
+(26, 1, 3, '2026-12-03', 'present', 0.00, NULL, 4, '2026-12-03 00:36:34', '2026-12-03 00:36:34'),
+(27, 1, 4, '2026-12-03', 'present', 0.00, NULL, 4, '2026-12-03 00:36:34', '2026-12-03 00:36:34'),
+(28, 1, 2, '2026-12-03', 'present', 0.00, NULL, 4, '2026-12-03 00:36:34', '2026-12-03 00:36:34');
 
 -- --------------------------------------------------------
 
@@ -241,7 +267,21 @@ INSERT INTO `audit_logs` (`id`, `tenant_id`, `user_id`, `action`, `subject_type`
 (5, 1, 12, 'auth.login', 'User', 12, 'User logged in', NULL, '127.0.0.1', '2026-12-01 07:11:15'),
 (6, 1, 3, 'auth.login', 'User', 3, 'User logged in', NULL, '127.0.0.1', '2026-12-02 05:21:26'),
 (7, 1, 3, 'employee.updated', 'Employee', 3, 'Employee EMP-0003 pay or status changed', '{\"before\":{\"basic_salary\":\"18000.00\",\"allowance\":\"1500.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":3},\"after\":{\"basic_salary\":\"18000.00\",\"allowance\":\"1500.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":2}}', '127.0.0.1', '2026-12-02 05:23:15'),
-(8, 1, 3, 'employee.updated', 'Employee', 4, 'Employee EMP-0004 pay or status changed', '{\"before\":{\"basic_salary\":\"12000.00\",\"allowance\":\"3000.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":null},\"after\":{\"basic_salary\":\"12000.00\",\"allowance\":\"3000.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":2}}', '127.0.0.1', '2026-12-02 05:24:26');
+(8, 1, 3, 'employee.updated', 'Employee', 4, 'Employee EMP-0004 pay or status changed', '{\"before\":{\"basic_salary\":\"12000.00\",\"allowance\":\"3000.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":null},\"after\":{\"basic_salary\":\"12000.00\",\"allowance\":\"3000.00\",\"overtime_rate\":\"90.00\",\"status\":\"active\",\"unit_id\":2}}', '127.0.0.1', '2026-12-02 05:24:26'),
+(9, 1, 3, 'auth.login', 'User', 3, 'User logged in', NULL, '127.0.0.1', '2026-12-03 04:33:28'),
+(10, 1, 4, 'auth.login', 'User', 4, 'User logged in', NULL, '127.0.0.1', '2026-12-03 04:38:09'),
+(11, 1, 12, 'auth.login', 'User', 12, 'User logged in', NULL, '127.0.0.1', '2026-12-03 04:38:32'),
+(12, 1, 3, 'order.cancelled', 'Order', 7, 'Order ORD-2026-0007 cancelled: kijhuyiok', NULL, '127.0.0.1', '2026-12-03 04:41:09'),
+(13, 1, 3, 'quotation.generated', 'Quotation', 3, 'Quotation v1 for ORD-2026-0008: ৳2,268.00', '{\"calculated_total\":2268,\"final_total\":2268,\"override_reason\":null}', '127.0.0.1', '2026-12-03 04:42:54'),
+(14, 1, 3, 'quotation.accepted', 'Quotation', 3, 'Quotation v1 accepted for ORD-2026-0008', '{\"final_total\":2268}', '127.0.0.1', '2026-12-03 04:43:00'),
+(15, 1, 3, 'leave.approved', 'LeaveRequest', 3, 'Leave #3: requested 3 day(s), approved 3', '{\"employee_id\":1,\"type\":\"unpaid\",\"approved_dates\":[\"2026-12-11\",\"2026-12-12\",\"2026-12-13\"],\"declined_dates\":[],\"rest_as_unpaid\":false,\"note\":null}', '127.0.0.1', '2026-12-03 06:13:43'),
+(16, 1, 3, 'leave.partially_approved', 'LeaveRequest', 4, 'Leave #4: requested 8 day(s), approved 3', '{\"employee_id\":3,\"type\":\"paid\",\"approved_dates\":[\"2026-12-19\",\"2026-12-20\",\"2026-12-21\"],\"declined_dates\":[\"2026-12-18\",\"2026-12-22\",\"2026-12-23\",\"2026-12-24\",\"2026-12-25\"],\"rest_as_unpaid\":true,\"note\":\"kluikiuyt\"}', '127.0.0.1', '2026-12-03 06:26:07'),
+(17, 1, 4, 'auth.login', 'User', 4, 'User logged in', NULL, '127.0.0.1', '2026-12-03 06:36:21'),
+(18, 1, 5, 'auth.login', 'User', 5, 'User logged in', NULL, '127.0.0.1', '2026-12-03 06:38:39'),
+(19, 1, 3, 'auth.login', 'User', 3, 'User logged in', NULL, '127.0.0.1', '2026-12-05 06:33:11'),
+(20, 1, 3, 'auth.login_failed', NULL, NULL, 'Failed login attempt', '{\"email\":\"press@printnexus.test\"}', '127.0.0.1', '2026-12-05 06:53:57'),
+(21, 1, 3, 'auth.login', 'User', 3, 'User logged in', NULL, '127.0.0.1', '2026-12-05 06:54:03'),
+(22, 1, 3, 'auth.login', 'User', 3, 'User logged in', NULL, '127.0.0.1', '2026-12-05 07:52:42');
 
 -- --------------------------------------------------------
 
@@ -254,6 +294,14 @@ CREATE TABLE `cache` (
   `value` mediumtext NOT NULL,
   `expiration` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `cache`
+--
+
+INSERT INTO `cache` (`key`, `value`, `expiration`) VALUES
+('laravel-cache-77de68daecd823babbb58edb1c8e14d7106e83bb', 'i:2;', 1796457344),
+('laravel-cache-77de68daecd823babbb58edb1c8e14d7106e83bb:timer', 'i:1796457344;', 1796457344);
 
 -- --------------------------------------------------------
 
@@ -553,7 +601,9 @@ CREATE TABLE `leave_requests` (
 
 INSERT INTO `leave_requests` (`id`, `tenant_id`, `employee_id`, `type`, `start_date`, `end_date`, `days`, `approved_days`, `approved_dates`, `rest_as_unpaid`, `reason`, `status`, `requested_by`, `decided_by`, `decided_at`, `decision_note`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 'paid', '2026-12-01', '2026-12-04', 4, 4, NULL, 0, 'sedfrdeg', 'approved', 4, 3, '2026-11-30 00:01:38', NULL, '2026-11-30 00:01:18', '2026-11-30 00:01:38'),
-(2, 1, 3, 'unpaid', '2026-12-04', '2026-12-11', 8, 8, NULL, 0, 'gfdfhg', 'approved', 3, 3, '2026-12-01 01:09:05', NULL, '2026-12-01 01:08:34', '2026-12-01 01:09:05');
+(2, 1, 3, 'unpaid', '2026-12-04', '2026-12-11', 8, 8, NULL, 0, 'gfdfhg', 'approved', 3, 3, '2026-12-01 01:09:05', NULL, '2026-12-01 01:08:34', '2026-12-01 01:09:05'),
+(3, 1, 1, 'unpaid', '2026-12-11', '2026-12-13', 3, 3, '[\"2026-12-11\",\"2026-12-12\",\"2026-12-13\"]', 0, 'frdrgdfrh', 'approved', 3, 3, '2026-12-03 00:13:42', NULL, '2026-12-02 23:08:29', '2026-12-03 00:13:42'),
+(4, 1, 3, 'paid', '2026-12-18', '2026-12-25', 8, 3, '[\"2026-12-19\",\"2026-12-20\",\"2026-12-21\"]', 1, 'ytjytj', 'partially_approved', 3, 3, '2026-12-03 00:26:07', 'kluikiuyt', '2026-12-03 00:25:40', '2026-12-03 00:26:07');
 
 -- --------------------------------------------------------
 
@@ -634,7 +684,8 @@ INSERT INTO `migrations` (`id`, `migration`, `batch`) VALUES
 (30, '2026_11_30_044202_create_hr_tables', 22),
 (31, '2026_11_30_064345_make_order_number_unique_per_tenant', 23),
 (32, '2026_11_30_064517_create_audit_logs_table', 24),
-(33, '2026_12_02_051253_add_partial_approval_to_leave_requests', 25);
+(33, '2026_12_02_051253_add_partial_approval_to_leave_requests', 25),
+(34, '2026_12_05_063349_add_tracking_code_to_orders_table', 26);
 
 -- --------------------------------------------------------
 
@@ -688,6 +739,7 @@ CREATE TABLE `orders` (
   `tenant_id` bigint(20) UNSIGNED NOT NULL,
   `customer_id` bigint(20) UNSIGNED DEFAULT NULL,
   `order_number` varchar(50) NOT NULL,
+  `tracking_code` varchar(12) DEFAULT NULL,
   `status` enum('draft','quoted','confirmed','allocated','in_production','qc','ready','delivered','cancelled') NOT NULL DEFAULT 'draft',
   `total_amount` decimal(12,2) NOT NULL DEFAULT 0.00,
   `deadline` date DEFAULT NULL,
@@ -703,13 +755,15 @@ CREATE TABLE `orders` (
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `tenant_id`, `customer_id`, `order_number`, `status`, `total_amount`, `deadline`, `notes`, `cancelled_at`, `cancel_reason`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 1, NULL, 'ORD-2026-0001', 'in_production', 50000.00, '2026-12-01', NULL, NULL, NULL, '2026-11-23 22:56:30', '2026-11-25 23:15:38', NULL),
-(2, 1, NULL, 'ORD-2026-0002', 'allocated', 50000.00, '2026-12-01', NULL, NULL, NULL, '2026-11-23 22:59:33', '2026-11-24 22:11:45', NULL),
-(3, 1, NULL, 'ORD-2026-0003', 'confirmed', 0.00, '2026-11-27', NULL, NULL, NULL, '2026-11-26 00:27:38', '2026-11-26 00:27:38', NULL),
-(4, 1, NULL, 'ORD-2026-0004', 'delivered', 0.00, '2026-12-03', NULL, NULL, NULL, '2026-11-26 00:32:01', '2026-12-01 01:07:01', NULL),
-(5, 1, NULL, 'ORD-2026-0005', 'allocated', 5670.00, '2026-12-06', NULL, NULL, NULL, '2026-11-28 21:59:18', '2026-11-28 22:00:21', NULL),
-(6, 1, 11, 'ORD-2026-0006', 'delivered', 1134.00, '2026-12-09', NULL, NULL, NULL, '2026-11-28 22:59:35', '2026-11-28 23:02:40', NULL);
+INSERT INTO `orders` (`id`, `tenant_id`, `customer_id`, `order_number`, `tracking_code`, `status`, `total_amount`, `deadline`, `notes`, `cancelled_at`, `cancel_reason`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 1, NULL, 'ORD-2026-0001', 'PNMTE24E45', 'in_production', 50000.00, '2026-12-01', NULL, NULL, NULL, '2026-11-23 22:56:30', '2026-11-25 23:15:38', NULL),
+(2, 1, NULL, 'ORD-2026-0002', 'P9L38S78V9', 'allocated', 50000.00, '2026-12-01', NULL, NULL, NULL, '2026-11-23 22:59:33', '2026-11-24 22:11:45', NULL),
+(3, 1, NULL, 'ORD-2026-0003', 'TJZV2VDQYC', 'confirmed', 0.00, '2026-11-27', NULL, NULL, NULL, '2026-11-26 00:27:38', '2026-11-26 00:27:38', NULL),
+(4, 1, NULL, 'ORD-2026-0004', 'JPPM6ZS4BJ', 'delivered', 0.00, '2026-12-03', NULL, NULL, NULL, '2026-11-26 00:32:01', '2026-12-01 01:07:01', NULL),
+(5, 1, NULL, 'ORD-2026-0005', 'NJR5ZVMRFM', 'allocated', 5670.00, '2026-12-06', NULL, NULL, NULL, '2026-11-28 21:59:18', '2026-11-28 22:00:21', NULL),
+(6, 1, 11, 'ORD-2026-0006', 'ASQV4K6BYT', 'delivered', 1134.00, '2026-12-09', NULL, NULL, NULL, '2026-11-28 22:59:35', '2026-11-28 23:02:40', NULL),
+(7, 1, 7, 'ORD-2026-0007', 'WDL787SZER', 'cancelled', 0.00, '2026-12-15', NULL, '2026-12-02 22:41:09', 'kijhuyiok', '2026-12-02 22:36:44', '2026-12-02 22:41:09', NULL),
+(8, 1, 11, 'ORD-2026-0008', '7J35KAHDBL', 'confirmed', 2268.00, '2026-12-18', '23e4r3w5r', NULL, NULL, '2026-12-02 22:41:42', '2026-12-02 22:43:00', NULL);
 
 -- --------------------------------------------------------
 
@@ -737,7 +791,8 @@ CREATE TABLE `order_files` (
 --
 
 INSERT INTO `order_files` (`id`, `tenant_id`, `order_id`, `uploaded_by`, `version`, `original_name`, `object_key`, `mime_type`, `size`, `checksum`, `created_at`, `updated_at`) VALUES
-(1, 1, 6, 11, 1, 'logo1.jpg', 'tenants/1/orders/6/H6BzrBTVfy7hBfUUwUJoZKp6WGbnoECilJkIU9OW.jpg', 'image/jpeg', 14202, '1f9f347d2f5b94f98d175de3c9b0d576cc39833033133ff8bcb61e179b058f1f', '2026-11-28 22:59:35', '2026-11-28 22:59:35');
+(1, 1, 6, 11, 1, 'logo1.jpg', 'tenants/1/orders/6/H6BzrBTVfy7hBfUUwUJoZKp6WGbnoECilJkIU9OW.jpg', 'image/jpeg', 14202, '1f9f347d2f5b94f98d175de3c9b0d576cc39833033133ff8bcb61e179b058f1f', '2026-11-28 22:59:35', '2026-11-28 22:59:35'),
+(2, 1, 7, 3, 1, 'logo1(1).jpg', 'tenants/1/orders/7/8Ip6MIsmJ3tC72mWFkd5zrCSgJgceJQB8HoiabDz.jpg', 'image/jpeg', 14202, '1f9f347d2f5b94f98d175de3c9b0d576cc39833033133ff8bcb61e179b058f1f', '2026-12-02 22:39:27', '2026-12-02 22:39:27');
 
 -- --------------------------------------------------------
 
@@ -806,7 +861,9 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_name`, `process_type`, `qu
 (2, 3, 'efrewargt', 'offset', 7000, NULL, NULL, NULL, 0.00, 0.00, '2026-11-26 00:27:38', '2026-11-26 00:27:38'),
 (3, 4, 'hjghj', 'digital', 1000, NULL, NULL, NULL, 0.00, 0.00, '2026-11-26 00:32:01', '2026-11-26 00:32:01'),
 (4, 5, 'tyrtuy', 'offset', 5000, NULL, NULL, NULL, 1.13, 5670.00, '2026-11-28 21:59:18', '2026-11-28 21:59:48'),
-(5, 6, 'Business Cards', 'offset', 1000, NULL, NULL, NULL, 1.13, 1134.00, '2026-11-28 22:59:35', '2026-11-28 23:01:08');
+(5, 6, 'Business Cards', 'offset', 1000, NULL, NULL, NULL, 1.13, 1134.00, '2026-11-28 22:59:35', '2026-11-28 23:01:08'),
+(6, 7, 'efrewargt', 'offset', 1000, NULL, NULL, NULL, 0.00, 0.00, '2026-12-02 22:36:44', '2026-12-02 22:36:44'),
+(7, 8, 'uyikfyuio87y', 'digital', 2000, NULL, NULL, NULL, 1.13, 2268.00, '2026-12-02 22:41:42', '2026-12-02 22:43:00');
 
 -- --------------------------------------------------------
 
@@ -916,7 +973,11 @@ CREATE TABLE `payroll_items` (
 INSERT INTO `payroll_items` (`id`, `tenant_id`, `payroll_run_id`, `employee_id`, `unit_id`, `employee_code`, `employee_name`, `designation`, `basic`, `allowance`, `overtime_hours`, `overtime_pay`, `bonus`, `absent_days`, `unpaid_leave_days`, `absence_deduction`, `other_deduction`, `other_deduction_note`, `gross`, `total_deductions`, `net`, `created_at`, `updated_at`) VALUES
 (1, 1, 1, 3, 3, 'EMP-0003', 'Abdullah', 'Cutting Man', 18000.00, 1500.00, 0.00, 0.00, 0.00, 0.0, 0.0, 0.00, 0.00, NULL, 19500.00, 0.00, 19500.00, '2026-11-30 00:03:54', '2026-11-30 00:03:54'),
 (2, 1, 1, 1, 2, 'EMP-0001', 'Kamal Uddin', 'Manager', 20000.00, 2000.00, 5.00, 500.00, 0.00, 0.5, 0.0, 423.08, 0.00, NULL, 22500.00, 423.08, 22076.92, '2026-11-30 00:03:54', '2026-11-30 00:03:54'),
-(3, 1, 1, 2, 2, 'EMP-0002', 'Riad Hasan', 'Operaor', 15000.00, 1000.00, 1.00, 50.00, 0.00, 0.0, 0.0, 0.00, 0.00, NULL, 16050.00, 0.00, 16050.00, '2026-11-30 00:03:54', '2026-11-30 00:03:54');
+(3, 1, 1, 2, 2, 'EMP-0002', 'Riad Hasan', 'Operaor', 15000.00, 1000.00, 1.00, 50.00, 0.00, 0.0, 0.0, 0.00, 0.00, NULL, 16050.00, 0.00, 16050.00, '2026-11-30 00:03:54', '2026-11-30 00:03:54'),
+(4, 1, 2, 3, 2, 'EMP-0003', 'Abdullah', 'Cutting Man', 18000.00, 1500.00, 0.00, 0.00, 0.00, 0.0, 13.0, 9750.00, 0.00, NULL, 19500.00, 9750.00, 9750.00, '2026-12-03 00:39:02', '2026-12-03 00:40:50'),
+(5, 1, 2, 4, 2, 'EMP-0004', 'hassan', 'poster', 12000.00, 3000.00, 0.00, 0.00, 0.00, 0.0, 0.0, 0.00, 0.00, NULL, 15000.00, 0.00, 15000.00, '2026-12-03 00:39:02', '2026-12-03 00:40:50'),
+(6, 1, 2, 1, 2, 'EMP-0001', 'Kamal Uddin', 'Manager', 20000.00, 2000.00, 0.00, 0.00, 0.00, 0.0, 3.0, 2538.46, 0.00, NULL, 22000.00, 2538.46, 19461.54, '2026-12-03 00:39:02', '2026-12-03 00:40:50'),
+(7, 1, 2, 2, 2, 'EMP-0002', 'Riad Hasan', 'Operaor', 15000.00, 1000.00, 0.00, 0.00, 0.00, 0.0, 0.0, 0.00, 0.00, NULL, 16000.00, 0.00, 16000.00, '2026-12-03 00:39:02', '2026-12-03 00:40:50');
 
 -- --------------------------------------------------------
 
@@ -948,7 +1009,8 @@ CREATE TABLE `payroll_runs` (
 --
 
 INSERT INTO `payroll_runs` (`id`, `tenant_id`, `period`, `working_days`, `status`, `total_gross`, `total_deductions`, `total_net`, `notes`, `created_by`, `approved_by`, `approved_at`, `paid_by`, `paid_at`, `created_at`, `updated_at`) VALUES
-(1, 1, '2026-11', 26, 'paid', 58050.00, 423.08, 57626.92, NULL, 5, 3, '2026-11-30 00:05:19', 5, '2026-11-30', '2026-11-30 00:03:54', '2026-11-30 00:05:32');
+(1, 1, '2026-11', 26, 'paid', 58050.00, 423.08, 57626.92, NULL, 5, 3, '2026-11-30 00:05:19', 5, '2026-11-30', '2026-11-30 00:03:54', '2026-11-30 00:05:32'),
+(2, 1, '2026-12', 26, 'draft', 72500.00, 12288.46, 60211.54, NULL, 5, NULL, NULL, NULL, NULL, '2026-12-03 00:39:02', '2026-12-03 00:39:02');
 
 -- --------------------------------------------------------
 
@@ -1060,7 +1122,8 @@ CREATE TABLE `pricing_rules` (
 --
 
 INSERT INTO `pricing_rules` (`id`, `tenant_id`, `process_type`, `material_cost`, `printing_cost`, `finishing_cost`, `profit_percent`, `tax_percent`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 1, 'offset', 0.3000, 0.5000, 0.1000, 20.00, 5.00, 1, '2026-11-28 21:58:23', '2026-11-28 21:58:23');
+(1, 1, 'offset', 0.3000, 0.5000, 0.1000, 20.00, 5.00, 1, '2026-11-28 21:58:23', '2026-11-28 21:58:23'),
+(2, 1, 'digital', 0.3000, 0.5000, 0.1000, 20.00, 5.00, 1, '2026-12-02 22:42:41', '2026-12-02 22:42:41');
 
 -- --------------------------------------------------------
 
@@ -1126,7 +1189,8 @@ CREATE TABLE `quotations` (
 
 INSERT INTO `quotations` (`id`, `tenant_id`, `order_id`, `version`, `status`, `subtotal`, `profit_amount`, `tax_amount`, `calculated_total`, `final_total`, `override_reason`, `breakdown`, `valid_until`, `notes`, `created_by`, `accepted_by`, `accepted_at`, `created_at`, `updated_at`) VALUES
 (1, 1, 5, 1, 'accepted', 4500.00, 900.00, 270.00, 5670.00, 5670.00, NULL, '{\"lines\":[{\"item_id\":4,\"product_name\":\"tyrtuy\",\"process_type\":\"offset\",\"quantity\":5000,\"material\":1500,\"printing\":2500,\"finishing\":500,\"base\":4500,\"profit_percent\":20,\"profit\":900,\"tax_percent\":5,\"tax\":270,\"total\":5670}]}', '2026-12-06', NULL, 3, 3, '2026-11-28 21:59:48', '2026-11-28 21:59:24', '2026-11-28 21:59:48'),
-(2, 1, 6, 1, 'accepted', 900.00, 180.00, 54.00, 1134.00, 1134.00, NULL, '{\"lines\":[{\"item_id\":5,\"product_name\":\"Business Cards\",\"process_type\":\"offset\",\"quantity\":1000,\"material\":300,\"printing\":500,\"finishing\":100,\"base\":900,\"profit_percent\":20,\"profit\":180,\"tax_percent\":5,\"tax\":54,\"total\":1134}]}', '2026-12-06', NULL, 3, 3, '2026-11-28 23:01:08', '2026-11-28 23:01:04', '2026-11-28 23:01:08');
+(2, 1, 6, 1, 'accepted', 900.00, 180.00, 54.00, 1134.00, 1134.00, NULL, '{\"lines\":[{\"item_id\":5,\"product_name\":\"Business Cards\",\"process_type\":\"offset\",\"quantity\":1000,\"material\":300,\"printing\":500,\"finishing\":100,\"base\":900,\"profit_percent\":20,\"profit\":180,\"tax_percent\":5,\"tax\":54,\"total\":1134}]}', '2026-12-06', NULL, 3, 3, '2026-11-28 23:01:08', '2026-11-28 23:01:04', '2026-11-28 23:01:08'),
+(3, 1, 8, 1, 'accepted', 1800.00, 360.00, 108.00, 2268.00, 2268.00, NULL, '{\"lines\":[{\"item_id\":7,\"product_name\":\"uyikfyuio87y\",\"process_type\":\"digital\",\"quantity\":2000,\"material\":600,\"printing\":1000,\"finishing\":200,\"base\":1800,\"profit_percent\":20,\"profit\":360,\"tax_percent\":5,\"tax\":108,\"total\":2268}]}', '2026-12-10', NULL, 3, 3, '2026-12-02 22:43:00', '2026-12-02 22:42:54', '2026-12-02 22:43:00');
 
 -- --------------------------------------------------------
 
@@ -1237,10 +1301,7 @@ CREATE TABLE `sessions` (
 --
 
 INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('33pLSh4QVUqaGNxgdVROOlbNwImUvqMfeuIbsu4Q', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiVHpkbXpUZVh0aWlaU2pGQmprOGUwam1aeFFPbUNZVWdSSTlHSmlVViI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czozOiJ1cmwiO2E6MTp7czo4OiJpbnRlbmRlZCI7czoyMToiaHR0cDovLzEyNy4wLjAuMTo4MDAwIjt9czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1796109152),
-('fhs45upBXGbPI0Z4xtigVozdzjNrLIgvjSURo4VN', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Code/1.148.0 Chrome/150.0.7871.250 Electron/43.8.10 Safari/537.36', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiN2d6czVEWHVXRlk3WFM1b1pBZU4ycExXTHNHZ0J5ZEozbGxsVFlicSI7czozOiJ1cmwiO2E6MTp7czo4OiJpbnRlbmRlZCI7czoyMToiaHR0cDovLzEyNy4wLjAuMTo4MDAwIjt9czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fX0=', 1796188864),
-('KoDGpccExe3XI3RXSXXvxqzzTTzkQqDWmLt84XpW', 3, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo2OntzOjY6Il90b2tlbiI7czo0MDoiUEF4aFQ1QUNWMVNUbE9OOUdZaUxIU3h5SDQwSjg4WEU2TWlzYjBxeSI7czozOiJ1cmwiO2E6MDp7fXM6OToiX3ByZXZpb3VzIjthOjI6e3M6MzoidXJsIjtzOjM0OiJodHRwOi8vMTI3LjAuMC4xOjgwMDAvaHIvZW1wbG95ZWVzIjtzOjU6InJvdXRlIjtzOjE4OiJoci5lbXBsb3llZXMuaW5kZXgiO31zOjY6Il9mbGFzaCI7YToyOntzOjM6Im9sZCI7YTowOnt9czozOiJuZXciO2E6MDp7fX1zOjUwOiJsb2dpbl93ZWJfNTliYTM2YWRkYzJiMmY5NDAxNTgwZjAxNGM3ZjU4ZWE0ZTMwOTg5ZCI7aTozO3M6MTc6InBhc3N3b3JkX2hhc2hfd2ViIjtzOjY0OiJkZTQwZGU0ZDU4NGExODZiOWQ1MzY4MmJjOWI1NjUyMGYwODYxMDc1MzE1ZDI2YzY1NDdmOTM3M2Y3MzMxMTdmIjt9', 1796189068),
-('ZLRlm1LZkazzegZLLVaonvKucQyAVhIOSREEzm9l', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:161.0) Gecko/20100101 Firefox/161.0', 'YTo0OntzOjY6Il90b2tlbiI7czo0MDoiNlBmZGIzT3FnaHhUVFpCUFNPU3paT3Y5b2N6dFR6WUtJczA3dkx3aiI7czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czozOiJ1cmwiO2E6MTp7czo4OiJpbnRlbmRlZCI7czoyMToiaHR0cDovLzEyNy4wLjAuMTo4MDAwIjt9czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6Mjc6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9sb2dpbiI7czo1OiJyb3V0ZSI7czo1OiJsb2dpbiI7fX0=', 1796109133);
+('uCM8q6VvdibPCfiSyE5VxQ4IwopeeixrosN0umna', 3, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', 'YTo1OntzOjY6Il90b2tlbiI7czo0MDoiNDhTZTI0TUNzbDZGdVdpRmtYdW01cUs5RXRieHRBSjN1aWhyTVNzZyI7czo5OiJfcHJldmlvdXMiO2E6Mjp7czozOiJ1cmwiO3M6NDQ6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9wcm9kdWN0aW9uL2pvYnMvNC9jYXJkIjtzOjU6InJvdXRlIjtzOjk6ImpvYnMuY2FyZCI7fXM6NjoiX2ZsYXNoIjthOjI6e3M6Mzoib2xkIjthOjA6e31zOjM6Im5ldyI7YTowOnt9fXM6NTA6ImxvZ2luX3dlYl81OWJhMzZhZGRjMmIyZjk0MDE1ODBmMDE0YzdmNThlYTRlMzA5ODlkIjtpOjM7czoxNzoicGFzc3dvcmRfaGFzaF93ZWIiO3M6NjQ6ImRlNDBkZTRkNTg0YTE4NmI5ZDUzNjgyYmM5YjU2NTIwZjA4NjEwNzUzMTVkMjZjNjU0N2Y5MzczZjczMzExN2YiO30=', 1796457600);
 
 -- --------------------------------------------------------
 
@@ -1583,6 +1644,7 @@ ALTER TABLE `model_has_roles`
 ALTER TABLE `orders`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `orders_tenant_order_number_unique` (`tenant_id`,`order_number`),
+  ADD UNIQUE KEY `orders_tracking_code_unique` (`tracking_code`),
   ADD KEY `orders_customer_id_foreign` (`customer_id`),
   ADD KEY `orders_tenant_id_status_index` (`tenant_id`,`status`),
   ADD KEY `orders_deadline_index` (`deadline`);
@@ -1777,25 +1839,25 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `allocations`
 --
 ALTER TABLE `allocations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=114;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=116;
 
 --
 -- AUTO_INCREMENT for table `allocation_scores`
 --
 ALTER TABLE `allocation_scores`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=566;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=576;
 
 --
 -- AUTO_INCREMENT for table `attendance_records`
 --
 ALTER TABLE `attendance_records`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=29;
 
 --
 -- AUTO_INCREMENT for table `audit_logs`
 --
 ALTER TABLE `audit_logs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT for table `employees`
@@ -1849,7 +1911,7 @@ ALTER TABLE `job_transfers`
 -- AUTO_INCREMENT for table `leave_requests`
 --
 ALTER TABLE `leave_requests`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `machines`
@@ -1861,19 +1923,19 @@ ALTER TABLE `machines`
 -- AUTO_INCREMENT for table `migrations`
 --
 ALTER TABLE `migrations`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=35;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
 
 --
 -- AUTO_INCREMENT for table `order_files`
 --
 ALTER TABLE `order_files`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `order_invoices`
@@ -1885,7 +1947,7 @@ ALTER TABLE `order_invoices`
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `order_payments`
@@ -1903,13 +1965,13 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT for table `payroll_items`
 --
 ALTER TABLE `payroll_items`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `payroll_runs`
 --
 ALTER TABLE `payroll_runs`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `permissions`
@@ -1927,7 +1989,7 @@ ALTER TABLE `plans`
 -- AUTO_INCREMENT for table `pricing_rules`
 --
 ALTER TABLE `pricing_rules`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `production_jobs`
@@ -1939,7 +2001,7 @@ ALTER TABLE `production_jobs`
 -- AUTO_INCREMENT for table `quotations`
 --
 ALTER TABLE `quotations`
-  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `roles`

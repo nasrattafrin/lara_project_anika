@@ -18,6 +18,16 @@
     @if($noUnit)
         <div class="alert alert-warning">No unit has been assigned to your account.Please ask the Press Responsible to assign a unit.</div>
     @endif
+        <div class="x_panel">
+        <div class="x_content">
+            <form action="{{ route('jobs.find') }}" method="GET" class="form-inline">
+                <label style="margin-right:8px;"><i class="fa fa-qrcode"></i> Open by job number</label>
+                <input type="text" name="code" class="form-control" placeholder="JOB-2026-0001" required style="width:220px; text-transform:uppercase;">
+                <button class="btn btn-default">Open</button>
+                <span class="text-muted" style="margin-left:10px;">Same page the QR code opens. Use it when the camera is not available.</span>
+            </form>
+        </div>
+    </div>
 
     <div class="x_panel">
         <div class="x_title">
@@ -49,6 +59,9 @@
                             <td><span class="label label-{{ $colors[$job->status] ?? 'default' }}">{{ ucfirst($job->status) }}</span></td>
                             <td>{{ $job->rework_count }}</td>
                             <td><a href="{{ route('jobs.show', $job->id) }}" class="btn btn-xs btn-primary">Open</a></td>
+                                 <a href="{{ route('jobs.card', $job->id) }}" target="_blank" class="btn btn-xs btn-info" title="Print job card">
+                                    <i class="fa fa-print"></i>
+                                </a>
                         </tr>
                     @empty
                         <tr><td colspan="8" class="text-center text-muted">No jobs found.</td></tr>

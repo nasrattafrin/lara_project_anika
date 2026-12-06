@@ -250,6 +250,49 @@
             @include('partials.order_files', ['order' => $order])
         </div>
     </div>
+        @php
+        $trackUrl = $order->tracking_code ? $order->trackingUrl() : null;
+        $trackQr = $trackUrl ? app(\App\Services\QrCode::class)->svg($trackUrl, 150) : null;
+    @endphp
+    @if($trackUrl)
+        <div class="row">
+            <div class="col-md-12">
+                <div class="x_panel">
+                    <div class="x_title"><h2>Public Tracking</h2><div class="clearfix"></div></div>
+                    <div class="x_content">
+                        <div class="row">
+                            <div class="col-md-3 text-center">
+                                @if($trackQr)
+                                    {!! $trackQr !!}
+                                @else
+                                    <span class="text-muted">Run "composer require bacon/bacon-qr-code" to show the QR code.</span>
+                                @endif
+                            </div>
+                            <div class="col-md-9">
+                                <p class="text-muted">
+                                    Share this code or link with the customer. They can see the order status without logging in.
+                                    Prices and personal details are never shown.
+                                </p>
+                                <p style="font-size:24px; letter-spacing:3px; margin:6px 0;"><strong>{{ $order->trackingCodeFormatted() }}</strong></p>
+                                <div class="input-group" style="margin-bottom:10px;">
+                                    <input type="text" id="track-url" class="form-control" value="{{ $trackUrl }}" readonly>
+                                    <span class="input-group-btn">
+                                        <button type="button" class="btn btn-default" id="copy-track"><i class="fa fa-clipboard"></i> Copy link</button>
+                                        <a href="{{ $trackUrl }}" target="_blank" class="btn btn-info"><i class="fa fa-external-link"></i> Open</a>
+                                    </span>
+                                </div>
+                                <form action="{{ route('orders.tracking.regenerate', $order) }}" method="POST"
+                                      onsubmit="return confirm('Create a new code? The old link will stop working.')">
+                                    @csrf
+                                    <button class="btn btn-xs btn-warning"><i class="fa fa-refresh"></i> Regenerate code</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     @if($order->allocations->count() > 0)
         <div class="row">
             <div class="col-md-12">
@@ -301,3 +344,20 @@
         </div>
     @endif
 @endsection
+@push('scripts')
+<script>
+    var copyBtn = document.getElementById('copy-track');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+            var input = document.getElementById('track-url');
+            input.select();
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(input.value);
+            } else {
+                document.execCommand('copy');
+            }
+            copyBtn.innerHTML = '<i class="fa fa-check"></i> Copied';
+        });
+    }
+</script>
+@endpush

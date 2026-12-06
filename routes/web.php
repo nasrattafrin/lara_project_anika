@@ -32,6 +32,7 @@ use App\Http\Controllers\Hr\LeaveController;
 use App\Http\Controllers\Hr\PayrollController;
 use App\Http\Controllers\Finance\ExpenseController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\TrackingController;
 
 // Dashboard 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -63,6 +64,7 @@ Route::middleware(['auth', 'role:press_responsible'])->prefix('press_responsible
     Route::resource('units', UnitController::class);
     Route::resource('orders', OrderController::class);
         Route::post('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+        Route::post('orders/{order}/tracking', [OrderController::class, 'regenerateTracking'])->name('orders.tracking.regenerate');
 
     Route::resource('pricing-rules', PricingRuleController::class)
         ->parameters(['pricing-rules' => 'rule'])
@@ -91,6 +93,9 @@ Route::middleware(['auth', 'role:press_responsible,unit_manager,operator'])
         Route::get('jobs/{id}', [JobController::class, 'show'])->name('jobs.show');
         Route::post('jobs/{id}/advance', [JobController::class, 'advance'])->name('jobs.advance');
         Route::post('jobs/{id}/rework', [JobController::class, 'rework'])->name('jobs.rework');
+         Route::get('jobs/{id}/card', [JobController::class, 'card'])->name('jobs.card');
+        Route::get('scan', [JobController::class, 'find'])->name('jobs.find');
+        Route::get('scan/{code}', [JobController::class, 'scan'])->name('jobs.scan');
 });
 
 // Artwork files: press responsible and customers (ownership checked in the controller)
@@ -220,4 +225,10 @@ Route::middleware(['auth', 'role:accountant,press_responsible'])->prefix('financ
 // Audit log: press responsible (own press) and platform admin (all presses)
 Route::middleware(['auth', 'role:press_responsible,platform_admin'])->group(function () {
     Route::get('audit', [AuditLogController::class, 'index'])->name('audit.index');
+});
+
+// Public order tracking: no login, limited to 20 requests per minute per visitor
+Route::middleware('throttle:20,1')->group(function () {
+    Route::get('track', [TrackingController::class, 'index'])->name('track.index');
+    Route::get('track/{code}', [TrackingController::class, 'show'])->name('track.show');
 });

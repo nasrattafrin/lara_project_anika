@@ -78,6 +78,44 @@ class Order extends Model
     {
         return in_array($this->status, self::CANCELLABLE, true);
     }
+        private const TRACKING_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    /** Every new order gets an unguessable tracking code */
+    protected static function booted(): void
+    {
+        static::creating(function (Order $order) {
+            if (empty($order->tracking_code)) {
+                $order->tracking_code = self::newTrackingCode();
+            }
+        });
+    }
+
+    /** 10 random characters, no 0/O/1/I. About 800 trillion combinations. */
+    public static function newTrackingCode(): string
+    {
+        do {
+            $code = '';
+
+            for ($i = 0; $i < 10; $i++) {
+                $code .= self::TRACKING_ALPHABET[random_int(0, strlen(self::TRACKING_ALPHABET) - 1)];
+            }
+        } while (self::withoutGlobalScopes()->withTrashed()->where('tracking_code', $code)->exists());
+
+        return $code;
+    }
+
+    /** K7M2Q-9XP4H */
+    public function trackingCodeFormatted(): string
+    {
+        return $this->tracking_code
+            ? substr($this->tracking_code, 0, 5) . '-' . substr($this->tracking_code, 5)
+            : '';
+    }
+
+    public function trackingUrl(): string
+    {
+        return route('track.show', $this->tracking_code);
+    }
 
        /**
      * Order numbers run separately for every press: ORD-2026-0001.
